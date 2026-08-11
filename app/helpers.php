@@ -1,0 +1,187 @@
+<?php
+use App\Models\{
+    Make,
+    VModel,
+    Package,
+    FieldSlug,
+    User,
+};
+use Carbon\Carbon;
+
+function generateUniqueCodeNumber($model, $column)
+{
+    $number = mt_rand(1000000, 9999999); // better than rand()
+
+    // call the same function if the barcode exists already
+    if (barcodeNumberExists($model, $column, $number)) {
+        return generateUniqueCodeNumber($model, $column);
+    }
+
+    // otherwise, it's valid and can be used
+    return $number;
+}
+
+function barcodeNumberExists($model, $column, $number)
+{
+    return $model::where($column, $number)->exists();
+}
+
+function test()
+{
+    return dd("I am helper test function");
+}
+
+function changeDateFormate($date, $dateFormat)
+{
+    return \Carbon\Carbon::createFromFormat('Y-m-d', $date)->format($dateFormat);
+}
+
+function productImagePath($imageName)
+{
+    return public_path('images/products/'.$imageName);
+}
+
+function makesList() {
+    $data = Make::select('id', 'name')->withCount('stocks')->where('status', 1)->orderBy('name', 'asc')->get()->toArray();
+    return json_decode(json_encode($data));
+}
+
+function footerMakesList() {
+    return Make::select('id', 'name')
+        ->withCount('stocks')
+        ->where('status', 1)->orderBy('name', 'asc')
+        ->get();
+}
+
+function footerModelsList() {
+    return VModel::select('id', 'name')
+        ->withCount('stocks')
+        ->where('status', 1)->orderBy('name', 'asc')
+        ->get();
+}
+
+function modelList() {
+    $data = VModel::select('id', 'name')->withCount('stocks')->where('status', 1)->orderBy('name', 'asc')->get()->toArray();
+    return json_decode(json_encode($data));
+}
+
+function fieldList($field) {
+    $data = FieldSlug::select('id', 'value')
+    ->where(DB::raw('LOWER(field)'), strtolower($field))
+    ->get()
+    ->toArray();
+    return json_decode(json_encode($data));
+}
+
+function packageList() {
+    $data = Package::select('id', 'name')->where('status', 1)->orderBy('name', 'asc')->get()->toArray();
+    return json_decode(json_encode($data));
+}
+
+function getUserName($id) {
+    if($id) {
+        $data = User::select('id', 'name')->where('id', $id)->first();
+        return isset($data->name) ? $data->name : "-";
+    }
+    return "-";
+}
+
+function getFeature($feature) {
+    $features = config('global.features');
+    return isset($features[trim($feature)]) ? $features[trim($feature)] : $feature;
+}
+
+function welcome_msg() {
+    $hour = Carbon::now()->hour; // Get the current hour
+    $greet = '';
+
+    if ($hour < 12) {
+        $greet = '<i class="text-warning fas fa-sun"></i> Good Morning';
+    } elseif ($hour < 17) {
+        $greet = '<i class="text-warning fas fa-cloud-sun"></i> Good Afternoon';
+    } elseif ($hour < 19) {
+        $greet = '<i class="text-warning fas fa-cloud-moon"></i> Good Evening';
+    } else {
+        $greet = '<i class="text-warning fas fa-moon"></i> Good Night';
+    }
+
+    return $greet;
+}
+
+function clean_string($str) {
+    $cleaned = str_replace(['[', ']', '\\', '&quot;'], '', $str);
+    $cleaned2 = preg_replace('/[\[\]\\&quot;]/', '', $cleaned);
+    // $cleaned2 = str_replace(' ', '', $cleaned);
+    return str_replace('"', '', trim($cleaned2));
+}
+
+function clean_img_string($str) {
+    $cleaned = str_replace(['[', ']', '\\', '&quot;'], '', $str);
+    $cleaned2 = preg_replace('/[\[\]\\&quot;]/', '', $cleaned);
+    $cleaned3 = str_replace(' ', '', $cleaned2);
+    return str_replace('"', '', trim($cleaned3));
+}
+
+function php_crypt($string) {
+    // Store the cipher method
+    $ciphering = "AES-128-CTR";
+
+    // Use OpenSSl Encryption method
+    $iv_length = openssl_cipher_iv_length($ciphering);
+    $options = 0;
+
+    // Non-NULL Initialization Vector for encryption
+    $encryption_iv = '1234567891011121';
+
+    // Store the encryption key
+    $encryption_key = "bwagenop";
+
+    // Use openssl_encrypt() function to encrypt the data
+    $encryption = openssl_encrypt($string, $ciphering, $encryption_key, $options, $encryption_iv);
+
+    // Make the output filename-safe by encoding it
+    $filename_safe = preg_replace('/[^A-Za-z0-9]/', '', base64_encode($encryption));
+
+    return $filename_safe;
+}
+
+function php_dcrypt($string) {
+    // Store the cipher method
+    $ciphering = "AES-128-CTR";
+
+    // Use OpenSSl Encryption method
+    $iv_length = openssl_cipher_iv_length($ciphering);
+    $options = 0;
+
+    // Non-NULL Initialization Vector for encryption
+    $decryption_iv = '1234567891011121';
+
+    // Store the encryption key
+    $decryption_key = "bwagenop";
+
+    // Use openssl_decrypt() function to decrypt the data
+    $decryption = openssl_decrypt ($string, $ciphering, $decryption_key, $options, $decryption_iv);
+
+    return $decryption;
+}
+
+function getCountryFromIP($ip) {
+    return json_decode(file_get_contents("http://ip-api.com/json/{$ip}?fields=country"), true)['country'] ?? null;
+}
+
+function timeAgo($timestamp) {
+    $time = time() - strtotime($timestamp); // time difference in seconds
+
+    if ($time < 60) {
+        return $time . ' second' . ($time !== 1 ? 's' : '') . ' ago';
+    } elseif ($time < 3600) {
+        $minutes = floor($time / 60);
+        return $minutes . ' minute' . ($minutes !== 1 ? 's' : '') . ' ago';
+    } elseif ($time < 86400) {
+        $hours = floor($time / 3600);
+        return $hours . ' hour' . ($hours !== 1 ? 's' : '') . ' ago';
+    } else {
+        $days = floor($time / 86400);
+        return $days . ' day' . ($days !== 1 ? 's' : '') . ' ago';
+    }
+}
