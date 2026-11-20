@@ -1144,7 +1144,7 @@ ul.nav>li>a.active {
     margin-top: 0px;
     position: relative;
     text-indent: -999em;
-    background: url(../img/sk-japan-logo.png) no-repeat left top !important;
+    background: url(../img/sk-japan-logo-white.png) no-repeat left top !important;
 }
 
 .footer {
@@ -1159,6 +1159,11 @@ ul.nav>li>a.active {
 
 footer .footer-logo {
     margin-top: 20px;
+}
+
+footer .footer-logo img {
+    max-width: 100%;
+    height: auto;
 }
 
 footer p {

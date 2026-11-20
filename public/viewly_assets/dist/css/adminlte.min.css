@@ -9907,7 +9907,7 @@ body:not(.layout-fixed).layout-navbar-fixed.text-sm .wrapper .main-sidebar .side
 .layout-navbar-fixed .wrapper .brand-link {
 position: absolute;
 width: 252px;
-height: 160px;
+height: 100px;
 left: 0px;
 top: 0px;
 background: #ffc107 !important	;
@@ -45321,10 +45321,10 @@ img.logo-brand {
     width: 197px;
     height: auto;
     left: 28px;
-    top: -7px;
+    top: 17px;
 }
 .sidebar.os-host.os-theme-light.os-host-overflow.os-host-overflow-y.os-host-resize-disabled.os-host-scrollbar-horizontal-hidden.os-host-transition {
-    padding-top: 160px;
+    padding-top: 55px;
 	top: auto;
 }
 h6.top-time {

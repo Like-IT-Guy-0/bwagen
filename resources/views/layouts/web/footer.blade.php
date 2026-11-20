@@ -137,7 +137,7 @@
             <div class="row">
                 <div class="col-md-4">
                     <div class="footer-logo">
-                        <img src="{{ asset('web/img/sk-japan-logo.png') }}" alt="" />
+                        <img src="{{ asset('web/img/sk-japan-logo-white.png') }}" alt="" />
                     </div>
 
                     <p>
@@ -194,7 +194,7 @@
         <div class="row">
             <!-- Logo Section -->
             <div class="col-md-2 footer-logo">
-                <img src="{{ asset('web/img/sk-japan-logo.png') }}" alt="Logo">
+                <img src="{{ asset('web/img/sk-japan-logo-white.png') }}" alt="Logo">
             </div>
             <!-- Product Section -->
             <div class="col-md-2">
