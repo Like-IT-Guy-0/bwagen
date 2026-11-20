@@ -51,7 +51,7 @@ class HomeController extends Controller
             ->get();
         $groupedVisitors = Visitor::select('ip', 'country', DB::raw('count(*) as count'))
             ->groupBy('ip', 'country')
-            ->orderByDesc('id')
+            ->orderByRaw('MAX(id) DESC')
             ->get();
 
         return view('visitor_dashboard', compact('visitors', 'totalVisits', 'uniqueVisitors', 'groupedVisitors', 'mostVisitedUrls'));
