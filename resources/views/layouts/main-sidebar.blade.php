@@ -1,7 +1,6 @@
 <aside class="main-sidebar sidebar-light-primary elevation-4">
     <a href="{{ url('/home') }}" class="brand-link">
-        <img class="logo-brand" src="{{ asset('viewly_assets/dist/img/AdminLTELogo.png') }}" alt="AdminLTE Logo"
-            class="brand-image img-circle elevation-3" style="opacity: .8">
+        <img class="logo-brand" src="{{ asset('viewly_assets/dist/img/AdminLTELogo.png') }}" alt="Bwagen Admin">
     </a>
 
     <div class="sidebar">
@@ -10,7 +9,7 @@
                 data-accordion="false">
                 <li class="nav-item">
                     <a href="{{ url('/home') }}" class="nav-link">
-                        <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/dashboard.png') }}"><img>
+                        <i class="fas fa-tachometer-alt nav-icon"></i>
                         <p>
                             Dashboard
                         </p>
@@ -19,7 +18,7 @@
 
                 <li class="nav-item">
                     <a href="{{ url('/visitor_dashboard') }}" class="nav-link">
-                        <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/dashboard.png') }}"><img>
+                        <i class="fas fa-tachometer-alt nav-icon"></i>
                         <p>
                             Visitors Dashboard
                         </p>
@@ -29,7 +28,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('monitor-dashboard'))
                     <li class="nav-item">
                         <a href="{{ url('/telescope') }}" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/dashboard.png') }}"><img>
+                            <i class="fas fa-tachometer-alt nav-icon"></i>
                             <p>
                                 Monitor Dashboard
                             </p>
@@ -49,7 +48,7 @@
                         Auth::user()->roles[0]->hasAnyPermission('stock-create'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/reports.png') }}"><img>
+                            <i class="fas fa-car nav-icon"></i>
                             <p>
                                 Listings
                                 <i class="fas fa-angle-left right"></i>
@@ -119,7 +118,7 @@
                         Auth::user()->roles[0]->hasAnyPermission('blog-category-create'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/blog.png') }}"><img>
+                            <i class="fas fa-newspaper nav-icon"></i>
                             <p>
                                 Blog
                                 <i class="fas fa-angle-left right"></i>
@@ -149,7 +148,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('user-list') || Auth::user()->roles[0]->hasAnyPermission('user-create'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/user.png') }}"><img>
+                            <i class="fas fa-users nav-icon"></i>
                             <p>
                                 User
                                 <i class="fas fa-angle-left right"></i>
@@ -171,7 +170,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('role-list') || Auth::user()->roles[0]->hasAnyPermission('role-create'))
                     <li class="nav-item">
                         <a href="user-user-role.html" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/user-role.png') }}"><img>
+                            <i class="fas fa-user-shield nav-icon"></i>
                             <p>
                                 User Role
                                 <i class="fas fa-angle-left right"></i>
@@ -194,7 +193,7 @@
                         Auth::user()->roles[0]->hasAnyPermission('section-create'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/campaigns.png') }}"><img>
+                            <i class="fas fa-tags nav-icon"></i>
                             <p>
                                 Deals Section
                                 <i class="fas fa-angle-left right"></i>
@@ -217,7 +216,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('contact-list'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/agent.png') }}"><img>
+                            <i class="fas fa-envelope-open-text nav-icon"></i>
                             <p>
                                 Contact Forms
                                 <i class="fas fa-angle-left right"></i>
@@ -240,7 +239,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('lead-list'))
                     <li class="nav-item">
                         <a href="#" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/clients.png') }}"><img>
+                            <i class="fas fa-bullseye nav-icon"></i>
                             <p>
                                 Leads
                                 <i class="fas fa-angle-left right"></i>
@@ -263,7 +262,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('audit-report'))
                     <li class="nav-item">
                         <a href="{{ url('audit-report') }}" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/reports.png') }}"><img>
+                            <i class="fas fa-clipboard-list nav-icon"></i>
                             <p>
                                 Audit Logs
                             </p>
@@ -274,7 +273,7 @@
                 @if (Auth::user()->roles[0]->hasAnyPermission('server-report'))
                     <li class="nav-item">
                         <a href="{{ url('log-viewer') }}" class="nav-link">
-                            <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/logs.png') }}"><img>
+                            <i class="fas fa-server nav-icon"></i>
                             <p>
                                 Server Logs
                             </p>
@@ -284,7 +283,7 @@
 
                 <li class="nav-item">
                     <a href="{{ url('view-profile') }}" class="nav-link">
-                        <img class="nav-icon" src="{{ asset('viewly_assets/dist/img/setting.png') }}"><img>
+                        <i class="fas fa-cog nav-icon"></i>
                         <p>
                             Settings
                         </p>

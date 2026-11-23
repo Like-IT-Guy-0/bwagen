@@ -45,6 +45,25 @@ class SiteController extends Controller
                     ->selectRaw('MAX(fs.id) as id') // Use MAX(fs.id) to get the maximum id from field_slugs
                     ->groupBy('fs.value') // Group by the descriptive value of the body
                     ->get();
+        // Body values are free text, so map them onto the artwork the theme actually ships.
+        $bodyArt = [
+            'hatchback' => 'WagonHatchback',
+            'wagon' => 'WagonHatchback',
+            'station wagon' => 'WagonHatchback',
+            'minivan' => 'MinivanVan',
+            'van' => 'MinivanVan',
+            'mpv / van' => 'MinivanVan',
+            'pickup' => 'vehicle-pickuptruck',
+            'pickup truck' => 'vehicle-pickuptruck',
+            'truck' => 'truck',
+            'convertible' => 'vehicle-convertible',
+            'sports car' => 'Sports Car',
+            'luxury car' => 'Luxury Car',
+        ];
+        foreach ($bodies as $body) {
+            $file = $bodyArt[strtolower(trim($body->body))] ?? str_replace('/', '', $body->body);
+            $body->image = is_file(public_path('web/img/bodies/' . $file . '.jpg')) ? $file : 'Crossover';
+        }
         $popularStocks = Stock::whereIn('id', [
             '70e53b71-7018-4faf-bc2e-6a3a263e3aeb',
             'd76df8f0-5360-4969-8ff6-6990b2a6af1f',

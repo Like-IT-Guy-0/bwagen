@@ -26,6 +26,12 @@
         </div>
     </header>
 
+    @php
+        // stocks.images is a MySQL JSON column, so it always comes back as '["a", "b"]'.
+        $gallery = json_decode($data->images);
+        $gallery = is_array($gallery) ? $gallery : [];
+    @endphp
+
     <div class="container vechile-detail-page mt-30" id="vechile-detail-page">
         <div class="row mt-10 mb-10">
             <div class="col-md-6  ">
@@ -36,19 +42,12 @@
                                 src="{{ asset('uploads/stock/images/' . $data->title_image) }}" loading="lazy" />
                         </div>
 
-                        @foreach (explode(',', $data->images) as $key => $image)
-                            @php
-                                $image = str_replace('"','',$image);
-                                $image = str_replace('[','',$image);
-                                $image = str_replace(']','',$image);
-                            @endphp
-                            @if($image)
-                                <div class="item">
-                                    <img id="MainContent_rptImages_img_{{ $key + 1 }}" class="vehicle-detail"
-                                        alt=""
-                                        src="{{ asset('uploads/stock/images/' . str_replace('"', '', $image)) }}" loading="lazy" />
-                                </div>
-                            @endif
+                        @foreach ($gallery as $key => $image)
+                            <div class="item">
+                                <img id="MainContent_rptImages_img_{{ $key + 1 }}" class="vehicle-detail"
+                                    alt=""
+                                    src="{{ asset('uploads/stock/images/' . $image) }}" loading="lazy" />
+                            </div>
                         @endforeach
                     </div>
 
@@ -58,19 +57,12 @@
                                 src="{{ asset('uploads/stock/images/' . $data->title_image) }}" loading="lazy" />
                         </div>
 
-                        @foreach (explode(',', $data->images) as $key => $image)
-                            @php
-                                $image = str_replace('"','',$image);
-                                $image = str_replace('[','',$image);
-                                $image = str_replace(']','',$image);
-                            @endphp
-                            @if($image)
-                                <div class="item">
-                                    <img id="MainContent_rptImages2_img_{{ $key + 1 }}" class="vehicle-detail"
-                                        alt="{{$image}}"
-                                        src="{{ asset('uploads/stock/images/' . $image) }}" />
-                                </div>
-                            @endif
+                        @foreach ($gallery as $key => $image)
+                            <div class="item">
+                                <img id="MainContent_rptImages2_img_{{ $key + 1 }}" class="vehicle-detail"
+                                    alt="{{ $image }}"
+                                    src="{{ asset('uploads/stock/images/' . $image) }}" />
+                            </div>
                         @endforeach
                     </div>
                 </div>

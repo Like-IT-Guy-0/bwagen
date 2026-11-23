@@ -13,23 +13,34 @@
     <!-- Call CSS -->
     @include('helpers.styles')
 
+    <!-- Bwagen brand layer -->
+    <link rel="stylesheet" href="{{ asset('viewly_assets/dist/css/bwagen-admin.css') }}">
+
     <!-- Additional CSS -->
     @yield('OptionalCSS')
 
     <style>
         .error {
-            color: #d51c2e !important;
+            color: #e31e25 !important;
             font-weight: 600 !important;
         }
 
         .processing-spinner {
             top: 0% !important;
-            background-color: #c76d77d9;
+            background-color: rgba(7, 27, 43, 0.88);
             position: fixed;
             width: 100%;
             height: 100%;
             z-index: 2000;
-            opacity: 0.70;
+        }
+
+        .processing-spinner h1 {
+            color: #ffffff !important;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 26px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 18px;
         }
 
         .c-show-read-more .c-more-text {
@@ -37,7 +48,7 @@
         }
 
         .even {
-            background-color: #e5e9ef !important;
+            background-color: #f4f7fa !important;
         }
 
         .table-responsive::-webkit-scrollbar {
@@ -53,7 +64,7 @@
         }
 
         .table-responsive::-webkit-scrollbar-thumb {
-            background-color: #36925c !important;
+            background-color: #123a56 !important;
             border-radius: 10px;
             border: 2px solid #ffffff;
         }
@@ -84,16 +95,15 @@
     </div>
     <!-- Processing Spinner -->
     <div class="processing-spinner" id="processing-spinner" style="display: none">
-        <div class="row">
-            <div class="col-md-12 d-flex justify-content-center">
-                <div class="spinner-border text-success" role="status"
-                    style="width: 4rem;margin-left: 0%;height: 4rem;z-index: 20;">
+        <div class="row h-100">
+            <div class="col-md-12 d-flex justify-content-center align-items-center">
+                <div class="spinner-border text-light" role="status"
+                    style="width: 4rem;height: 4rem;z-index: 20;">
                     <span class="sr-only">Loading...</span>
                 </div>
             </div>
-            <div class="col-md-12 d-flex justify-content-center">
-                <img src="{{ asset('web/blog-img/proccess-loader.gif') }}" width="250px" alt="loader" style="margin-left: 40%;margin-top: 5%;">
-                <h1 style="margin-left: 40%;margin-top: 0%;color:#54ff00;">Please Wait...</h1>
+            <div class="col-md-12 text-center">
+                <h1>Please Wait...</h1>
             </div>
         </div>
     </div>
@@ -190,6 +200,30 @@
         });
 
         $(document).ready(function() {
+            // Highlight the sidebar entry matching the current URL
+            var path = location.pathname.replace(/\/+$/, '');
+            $(".main-sidebar .nav-sidebar a[href]").each(function() {
+                var href = this.getAttribute('href');
+                if (!href || href === '#') {
+                    return;
+                }
+                try {
+                    var linkPath = new URL(href, location.origin).pathname.replace(/\/+$/, '');
+                } catch (e) {
+                    return;
+                }
+                if (linkPath && linkPath === path) {
+                    $(this).addClass('active');
+                    $(this).parents('li.nav-item').each(function() {
+                        var $li = $(this);
+                        if ($li.children('.nav-treeview').length) {
+                            $li.addClass('menu-open');
+                            $li.children('.nav-link').first().addClass('active');
+                        }
+                    });
+                }
+            });
+
             if ($(".datatable_listing").length) {
                 var table = $(".datatable_listing").DataTable({
                     responsive: true,

@@ -6,9 +6,9 @@
             <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
         </li>
     </ul>
-    <div>
-        <h6 class="top-time"> Welcome back, {{ Auth::user()->name }} </h6>
-        <span style="font-weight: 400; font-size: 16.8194px; line-height: 23px;color: #FFFFFF;">{!! welcome_msg() !!}</span>
+    <div class="navbar-welcome">
+        <h6 class="top-time navbar-welcome-name"> Welcome back, {{ Auth::user()->name }} </h6>
+        <span class="navbar-welcome-msg">{!! welcome_msg() !!}</span>
     </div>
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
@@ -52,12 +52,11 @@
                 {{-- <span class="dropdown-item dropdown-header">{{ Auth::user()->name }} - Role # {{ Auth::user()->roles[0]->name }}</span> --}}
                 <span class="dropdown-item dropdown-header">{{ Auth::user()->name }}</span>
                 <div class="dropdown-divider"></div>
-                <a class="dropdown-item text-center" class="dropdown-item" href="{{ url('view-profile') }}">
+                <a class="dropdown-item text-center" href="{{ url('view-profile') }}">
                     <i class="fas fa-user-cog mr-2"></i>
                     Settings
                 </a>
-                <a href="#" class="dropdown-item text-center" class="dropdown-item"
-                    href="{{ route('logout') }}"
+                <a href="#" class="dropdown-item text-center"
                     onclick="event.preventDefault();
                                     document.getElementById('logout-form').submit();">
                     <i class="fa fa-sign-out-alt mr-2"></i>

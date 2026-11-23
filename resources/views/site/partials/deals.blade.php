@@ -28,7 +28,7 @@
 
         <div class="row mt-10">
             <div class="col-md-12 center-box">
-                <a href="{{ route('listings', ['slug' => $deals_slug]) }}" class="KI-btn">Browse More</a>
+                <a href="{{ route('listings', ['slug' => $deals_slug]) }}" class="KI-btn">Browse More <i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
             </div>
         </div>
     @endif

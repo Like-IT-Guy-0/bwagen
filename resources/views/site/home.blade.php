@@ -37,7 +37,7 @@
 
                                 <div class="col-md-3">
                                     <a href="{{ url('listings?body=' . $body->id) }}">
-                                        <img src="{{ asset('web/img/bodies/' . str_replace('/', '', $body->body) . '.jpg') }}"
+                                        <img src="{{ asset('web/img/bodies/' . $body->image . '.jpg') }}"
                                             alt="{{ $body->body }}" />
                                         <p>{{ ucwords($body->body) . ' (' . $body->count . ')' }}</p>
                                     </a>
@@ -128,7 +128,7 @@
 
                 <div class="row mt-10">
                     <div class="col-md-12 center-box">
-                        <a href="{{ route('listings') }}" class="KI-btn">Browse More</a>
+                        <a href="{{ route('listings') }}" class="KI-btn">Browse More <i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </div>
             </div>

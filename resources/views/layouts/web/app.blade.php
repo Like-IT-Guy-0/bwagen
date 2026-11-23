@@ -25,7 +25,7 @@
         }
 
         #header .container {
-            color: turquoise !important;
+            color: #dbe6f2 !important;
             font-weight: 500 !important;
         }
 
@@ -36,12 +36,12 @@
 
         .processing-spinner {
             top: 0% !important;
-            background-color: #c76d77d9;
+            background-color: rgba(7, 27, 43, 0.85);
             position: fixed;
             width: 100%;
             height: 100%;
             z-index: 2000;
-            opacity: 0.70;
+            opacity: 0.90;
         }
 
         .c-show-read-more .c-more-text {
@@ -86,6 +86,10 @@
 </head>
 
 <body id="bodyMaster">
+    <!-- Scroll progress & back-to-top -->
+    <div id="bw-progress" aria-hidden="true"></div>
+    <button id="bw-top" type="button" aria-label="Back to top"><i class="fa fa-chevron-up" aria-hidden="true"></i></button>
+
     <!-- Processing Spinner -->
     <div class="processing-spinner" id="processing-spinner" style="display: none">
         <div class="row">
@@ -97,7 +101,7 @@
             </div>
             <div class="col-md-12 d-flex justify-content-center">
                 <img src="{{ asset('web/blog-img/proccess-loader.gif') }}" width="250px" alt="loader" style="margin-left: 40%;margin-top: 5%;">
-                <h1 style="margin-left: 40%;margin-top: 0%;color:#54ff00;">Please Wait...</h1>
+                <h1 style="margin-left: 40%;margin-top: 0%;color:#ffffff;">Please Wait...</h1>
             </div>
         </div>
     </div>
@@ -177,6 +181,110 @@
             replyOptions: 'Support Assitance,Billing & Payment Queries,Inquiry Queries'
         })"
     >
+    </script>
+
+    <script type="text/javascript">
+        (function () {
+            var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var doc = document.documentElement;
+            var progress = document.getElementById('bw-progress');
+            var topBtn = document.getElementById('bw-top');
+            var trueHeader = document.getElementById('trueHeader');
+            var topHeader = document.getElementById('topHeader');
+            var spacer = null;
+            var ticking = false;
+
+            function update() {
+                ticking = false;
+                var y = window.pageYOffset || doc.scrollTop;
+                var max = doc.scrollHeight - window.innerHeight;
+                if (progress) progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+                if (topBtn) topBtn.classList.toggle('bw-show', y > 600);
+                if (trueHeader && topHeader) {
+                    var stuck = y > topHeader.offsetHeight + 10;
+                    if (stuck && !trueHeader.classList.contains('is-stuck')) {
+                        spacer = document.createElement('div');
+                        spacer.style.height = trueHeader.offsetHeight + 'px';
+                        trueHeader.parentNode.insertBefore(spacer, trueHeader);
+                        trueHeader.classList.add('is-stuck');
+                    } else if (!stuck && trueHeader.classList.contains('is-stuck')) {
+                        trueHeader.classList.remove('is-stuck');
+                        if (spacer && spacer.parentNode) spacer.parentNode.removeChild(spacer);
+                        spacer = null;
+                    }
+                }
+            }
+
+            function onScroll() {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(update);
+                }
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+            window.addEventListener('resize', onScroll);
+            update();
+
+            if (topBtn) topBtn.addEventListener('click', function () {
+                window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+            });
+
+            if (reduce) return;
+
+            doc.classList.add('bw-js');
+            var targets = document.querySelectorAll('.list-grid, .list-list, .popular-brands a, .body-type a, .support-card, h2.heading-large, .heading-gray-large, .quote-box, .sidebar-from-box');
+            if ('IntersectionObserver' in window && targets.length) {
+                var perParent = new Map();
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) return;
+                        var el = entry.target;
+                        io.unobserve(el);
+                        el.classList.add('bw-in');
+                        var delay = parseFloat(el.style.transitionDelay) || 0;
+                        window.setTimeout(function () {
+                            el.classList.remove('bw-reveal', 'bw-in');
+                            el.style.transitionDelay = '';
+                        }, 750 + delay * 1000);
+                    });
+                }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+                Array.prototype.forEach.call(targets, function (el) {
+                    var p = el.parentNode;
+                    var i = perParent.get(p) || 0;
+                    perParent.set(p, i + 1);
+                    el.style.transitionDelay = (i % 4) * 0.08 + 's';
+                    el.classList.add('bw-reveal');
+                    io.observe(el);
+                });
+            } else {
+                doc.classList.remove('bw-js');
+            }
+
+            var stat = document.querySelector('h3.heading-blue');
+            if (stat && 'IntersectionObserver' in window) {
+                var m = stat.textContent.match(/([\d,]+)/);
+                if (m) {
+                    var target = parseInt(m[1].replace(/,/g, ''), 10);
+                    var prefix = stat.textContent.slice(0, m.index);
+                    var suffix = stat.textContent.slice(m.index + m[1].length);
+                    var cio = new IntersectionObserver(function (entries) {
+                        if (!entries[0].isIntersecting) return;
+                        cio.disconnect();
+                        var t0 = null;
+                        function step(ts) {
+                            if (!t0) t0 = ts;
+                            var p = Math.min((ts - t0) / 1400, 1);
+                            var eased = 1 - Math.pow(1 - p, 3);
+                            stat.textContent = prefix + Math.round(target * eased).toLocaleString('en-US') + suffix;
+                            if (p < 1) window.requestAnimationFrame(step);
+                        }
+                        window.requestAnimationFrame(step);
+                    }, { threshold: 0.4 });
+                    cio.observe(stat);
+                }
+            }
+        })();
     </script>
 </body>
 

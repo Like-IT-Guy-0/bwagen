@@ -4,8 +4,8 @@
             <div class="wrapper">
                 <div class="top_nav">
                     <div class="container">
-                        <div class="text-left col-lg-8">Call/WhatsApp: <a
-                                href="tel:+44 7982 312743">+44 7982-312743</a> | Email: <a
+                        <div class="text-left col-lg-8"><i class="fa fa-whatsapp top-ico"></i>Call/WhatsApp: <a
+                                href="tel:+44 7982 312743">+44 7982-312743</a> &nbsp;|&nbsp; <i class="fa fa-envelope-o top-ico"></i>Email: <a
                                 href="mailto:ask@bwagen.com">ask@bwagen.com</a> </div>
                         {{-- <div class="text-right col-lg-4">Total Cars In Stock: 108 &nbsp; | &nbsp;Cars Added Today: 250 </div> --}}
                     </div>
@@ -30,38 +30,32 @@
                                     <ul class="nav navbar-nav">
                                         <li><a href="{{ url('/') }}" id="lnkUsedCars"
                                                 class="{{ $pageName == '' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-used-car.png') }}"
-                                                    alt="used-car" />Home</a></li>
+                                                <i class="fa fa-home nav-ico" aria-hidden="true"></i>Home</a></li>
                                         <li><a href="{{ url('/listings') }}" id="lnkHowToBuy"
                                                 class="{{ $pageName == 'listings' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/allcars.png') }}"
-                                                    alt="listings" />All Cars</a>
+                                                <i class="fa fa-car nav-ico" aria-hidden="true"></i>All Cars</a>
                                         </li>
                                         <li><a href="{{ url('/auction') }}" id="lnkNewCar"
                                                 class="{{ $pageName == 'auction' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-new-car.png') }}" alt="new-car" />New
+                                                <i class="fa fa-star nav-ico" aria-hidden="true"></i>New
                                                 Car</a></li>
                                         <li><a href="{{ url('/how-to-buy') }}" id="lnkHowToBuy"
                                                 class="{{ $pageName == 'how-to-buy' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-how-to-buy.png') }}"
-                                                    alt="how-to-buy" />How to Buy</a>
+                                                <i class="fa fa-shopping-cart nav-ico" aria-hidden="true"></i>How to Buy</a>
                                         </li>
                                         <li><a href="{{ url('/blogs') }}" id="lnkHowToBuy"
                                                 class="{{ $pageName == 'blogs' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-blogs.png') }}"
-                                                    alt="blogs" />Blogs</a>
+                                                <i class="fa fa-newspaper-o nav-ico" aria-hidden="true"></i>Blogs</a>
                                         </li>
                                         <li><a href="{{ url('/faq') }}" id="lnkFAQs"
                                                 class="{{ $pageName == 'faq' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-faqs.png') }}"
-                                                    alt="faqs" />Faqs</a></li>
+                                                <i class="fa fa-question-circle nav-ico" aria-hidden="true"></i>Faqs</a></li>
                                         <li><a href="{{ url('/contact-us') }}" id="lnkContactUs"
                                                 class="{{ $pageName == 'contact-us' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-contact.png') }}"
-                                                    alt="contact-us" />Contact</a></li>
+                                                <i class="fa fa-envelope nav-ico" aria-hidden="true"></i>Contact</a></li>
                                         <li><a href="{{ url('/about-us') }}" id="lnkAboutUs"
                                                 class="{{ $pageName == 'about-us' ? 'active' : '' }}">
-                                                <img src="{{ asset('web/img/icon-about.png') }}" alt="about-us" />About
+                                                <i class="fa fa-info-circle nav-ico" aria-hidden="true"></i>About
                                                 Us</a>
                                         </li>
                                         {{-- <li><a href="{{ url('/auction') }}" id="lnkLoginSignup">
@@ -193,7 +187,7 @@
                         </div>
 
                         <div class="col-md-12">
-                            <button id="MainContent_lbSearch" class=" KI-btn" type="submit">Search</button>
+                            <button id="MainContent_lbSearch" class=" KI-btn" type="submit"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
                         </div>
                     </div>
                 </div>

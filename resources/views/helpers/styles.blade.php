@@ -1,4 +1,8 @@
-<!-- Google Font: Source Sans Pro -->
+<!-- Google Fonts: Barlow Condensed + Barlow -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ asset('viewly_assets/dist/css/font.min.css?family=Source+Sans+Pro:300,400,400i,700&display=fallback') }}">
 
 <!-- Font Awesome -->

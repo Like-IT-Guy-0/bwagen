@@ -13,8 +13,8 @@
         .footer h6 {
             color: #ffffff !important;
             font-size: 18px !important;
-            margin-bottom: 20% !important;
-            margin-left: 12px !important;
+            margin-bottom: 14px !important;
+            margin-left: 0 !important;
             font-weight: 700 !important;
         }
 
@@ -23,7 +23,7 @@
         }
     </style>
 </head>
-<div style="background: #f4f4f4">
+<div class="footer-intro">
     <div class="container">
         <div class="row">
             <div class="col-md-12 center">
@@ -57,46 +57,40 @@
             </div>
 
             <div class="row">
-                <div class="col-md-5" style="height: 200px;border-radius: 40px;padding: 15px;background: white;float: left;">
-                    <img src="{{ asset('web/img/icon-safe.png') }}" alt="">
-                    <div class="heading-support">Lowest Rates</div>
-                    Bwagen has the best pricing in the business.
+                <div class="col-md-6 col-sm-6">
+                    <div class="support-card">
+                        <div class="support-ico"><i class="fa fa-tags" aria-hidden="true"></i></div>
+                        <div class="heading-support">Lowest Rates</div>
+                        Bwagen has the best pricing in the business.
+                    </div>
                 </div>
 
-                <div class="col-md-2" style="padding-top: 5%;">
-
-                    <------------------------------------------------------------------------------------------------------------------------------------------------------------------------>
-
-                </div>
-
-                <div class="col-md-5" style="height: 200px;border-radius: 40px;padding: 15px;background: white;float: right;">
-                    <img src="{{ asset('web/img/icon-no-transaction.png') }}" alt="">
-                    <div class="heading-support">Quick Response</div>
-                    Our Professional Consultants will assist you throughout the process and ensure that your
-                    vehicle is delivered quickly.
+                <div class="col-md-6 col-sm-6">
+                    <div class="support-card">
+                        <div class="support-ico"><i class="fa fa-bolt" aria-hidden="true"></i></div>
+                        <div class="heading-support">Quick Response</div>
+                        Our Professional Consultants will assist you throughout the process and ensure that your
+                        vehicle is delivered quickly.
+                    </div>
                 </div>
             </div>
 
-            <br>
-
             <div class="row">
-                <div class="col-md-5" style="height: 200px;border-radius: 40px;padding: 15px;background: white;float: left;">
-                    <img src="{{ asset('web/img/icon-import.png') }}" alt="">
-                    <div class="heading-support">Import Regulations</div>
-                    Japanese Used Cars are subject to import regulations in over 100 countries.
+                <div class="col-md-6 col-sm-6">
+                    <div class="support-card">
+                        <div class="support-ico"><i class="fa fa-ship" aria-hidden="true"></i></div>
+                        <div class="heading-support">Import Regulations</div>
+                        Japanese Used Cars are subject to import regulations in over 100 countries.
+                    </div>
                 </div>
 
-                <div class="col-md-2" style="padding-top: 5%;">
-
-                    <------------------------------------------------------------------------------------------------------------------------------------------------------------------------>
-
-                </div>
-
-                <div class="col-md-5" style="height: 200px;border-radius: 40px;padding: 15px;background: white;float: right;">
-                    <img src="{{ asset('web/img/icon-support.png') }}" alt="">
-                    <div class="heading-support">Assistance And Support</div>
-                    Do you have a question or require assistance? Please do not hesitate to contact us at any
-                    time.
+                <div class="col-md-6 col-sm-6">
+                    <div class="support-card">
+                        <div class="support-ico"><i class="fa fa-life-ring" aria-hidden="true"></i></div>
+                        <div class="heading-support">Assistance And Support</div>
+                        Do you have a question or require assistance? Please do not hesitate to contact us at any
+                        time.
+                    </div>
                 </div>
             </div>
 
@@ -259,9 +253,9 @@
         </div>
     </div>
 </footer>
-<div class="row" style="background: #fff;width: 100%;">
+<div class="row copyright-bar">
     <div class="col-md-6">
-        <p class="mb-0" style="padding-left: 5%;color: black;">©<?= date('Y') ?> Bwagen. All Rights Reserved.</p>
+        <p class="mb-0" style="padding-left: 5%;">©<?= date('Y') ?> Bwagen. All Rights Reserved.</p>
     </div>
     <div class="col-md-6">
         {{-- <p class="mb-0" style="padding-left: 8%;color: black;">Some content provided by and under copyright by

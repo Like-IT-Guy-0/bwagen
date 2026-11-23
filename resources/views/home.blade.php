@@ -7,11 +7,11 @@
         }
 
         .logo-slider-container {
-            background-color: #f8f9fa;
-            /* Light background for contrast */
+            background-color: #ffffff;
             padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 14px;
+            border: 1px solid #e6ecf2;
+            box-shadow: 0 4px 14px rgba(15, 35, 55, .07);
         }
 
         .logo-slide {
@@ -49,7 +49,7 @@
 
         .slick-prev,
         .slick-next {
-            background-color: #343a40;
+            background-color: #123a56;
             color: #fff;
             border: none;
             border-radius: 50%;
@@ -65,7 +65,7 @@
 
         .slick-prev:hover,
         .slick-next:hover {
-            background-color: #007bff;
+            background-color: #e31e25;
         }
 
         .slick-prev {
@@ -81,13 +81,13 @@
         .slick-dots li button:before {
             font-size: 12px;
             /* Smaller dots */
-            color: #007bff;
-            /* Blue dots */
+            color: #e31e25;
+            /* Brand red dots */
         }
 
         .slick-dots li.slick-active button:before {
-            color: #343a40;
-            /* Darker dot for active */
+            color: #123a56;
+            /* Navy for active */
         }
 
         /* Style for all ApexCharts */
@@ -97,7 +97,7 @@
         }
 
         .apexcharts-tooltip {
-            background-color: #343a40 !important;
+            background-color: #123a56 !important;
             color: #fff !important;
             font-weight: 600;
         }
@@ -109,16 +109,91 @@
             color: #6c757d !important;
         }
 
-        .apexcharts-title-text {
-            font-size: 20px;
-            font-weight: 700;
-            color: #343a40 !important;
-            margin-bottom: 10px;
-        }
-
         .slick-slide {
             transition: transform 0.3s ease;
         }
+
+        /* Colorful gradient stat cards */
+        .bw-stat-card {
+            display: flex;
+            align-items: center;
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 1.25rem;
+            border: 1px solid #e6ecf2;
+            box-shadow: 0 4px 14px rgba(15, 35, 55, .07);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .bw-stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(15, 35, 55, .12);
+        }
+
+        .bw-stat-icon {
+            width: 62px;
+            height: 62px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            color: #fff;
+            margin-right: 18px;
+            flex: 0 0 62px;
+        }
+
+        .bw-stat-red .bw-stat-icon {
+            background: linear-gradient(135deg, #ff4d3d, #c8102e);
+            box-shadow: 0 8px 18px rgba(200, 16, 46, .35);
+        }
+
+        .bw-stat-navy .bw-stat-icon {
+            background: linear-gradient(135deg, #1c5580, #071b2b);
+            box-shadow: 0 8px 18px rgba(7, 27, 43, .35);
+        }
+
+        .bw-stat-amber .bw-stat-icon {
+            background: linear-gradient(135deg, #ffc94d, #f59e0b);
+            box-shadow: 0 8px 18px rgba(245, 158, 11, .35);
+        }
+
+        .bw-stat-label {
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #647586;
+        }
+
+        .bw-stat-value {
+            display: block;
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            line-height: 1.05;
+            color: #071b2b;
+        }
+
+        .bw-stat-red .bw-stat-value {
+            color: #c8102e;
+        }
+
+        .bw-stat-amber .bw-stat-value {
+            color: #d97706;
+        }
+
+        /* Chart header icon accents */
+        .bw-ico-red { color: #e31e25; }
+        .bw-ico-navy { color: #1c5580; }
+        .bw-ico-amber { color: #f59e0b; }
+        .bw-ico-green { color: #1c8f5a; }
+        .bw-ico-sky { color: #3aa0ff; }
+        .bw-ico-purple { color: #8e44ad; }
+        .bw-ico-orange { color: #ff7043; }
+        .bw-ico-teal { color: #00bcd4; }
     </style>
     <!-- Include Slick Carousel -->
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel/slick/slick.css" />
@@ -146,6 +221,9 @@
     <div class="container">
         <!-- Slider Section -->
         <div class="logo-slider-container">
+            <h5 class="mb-3" style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; letter-spacing: .5px; color: #071b2b;">
+                <i class="fas fa-car bw-ico-red mr-2"></i>Browse by Brand
+            </h5>
             <div class="logo-slider">
                 @foreach ($makes as $make)
                     <div class="logo-slide">
@@ -158,31 +236,33 @@
                 @endforeach
             </div>
         </div>
-        <br>
 
         <!-- Metrics Summary -->
         <div class="row mb-4">
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Total Makes</h5>
-                        <p class="display-4">{{ $makesCount }}</p>
+            <div class="col-md-4 col-sm-6">
+                <div class="bw-stat-card bw-stat-red">
+                    <div class="bw-stat-icon"><i class="fas fa-car-side"></i></div>
+                    <div class="bw-stat-info">
+                        <span class="bw-stat-label">Total Makes</span>
+                        <span class="bw-stat-value">{{ $makesCount }}</span>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Total Models</h5>
-                        <p class="display-4">{{ $modelsCount }}</p>
+            <div class="col-md-4 col-sm-6">
+                <div class="bw-stat-card bw-stat-navy">
+                    <div class="bw-stat-icon"><i class="fas fa-layer-group"></i></div>
+                    <div class="bw-stat-info">
+                        <span class="bw-stat-label">Total Models</span>
+                        <span class="bw-stat-value">{{ $modelsCount }}</span>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="card">
-                    <div class="card-body text-center">
-                        <h5 class="card-title">Total Packages</h5>
-                        <p class="display-4">{{ $packagesCount }}</p>
+            <div class="col-md-4 col-sm-6">
+                <div class="bw-stat-card bw-stat-amber">
+                    <div class="bw-stat-icon"><i class="fas fa-box-open"></i></div>
+                    <div class="bw-stat-info">
+                        <span class="bw-stat-label">Total Packages</span>
+                        <span class="bw-stat-value">{{ $packagesCount }}</span>
                     </div>
                 </div>
             </div>
@@ -193,8 +273,10 @@
             <!-- Bar Chart -->
             <div class="col-md-6">
                 <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-bar bw-ico-red mr-2"></i>Entities Overview</h5>
+                    </div>
                     <div class="card-body">
-                        <h5 class="card-title">Entities Overview</h5>
                         <div id="barChart"></div>
                     </div>
                 </div>
@@ -203,8 +285,10 @@
             <!-- Pie Chart -->
             <div class="col-md-6">
                 <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-check-double bw-ico-green mr-2"></i>Status Distribution</h5>
+                    </div>
                     <div class="card-body">
-                        <h5 class="card-title">Status Distribution</h5>
                         <div id="pieChart"></div>
                     </div>
                 </div>
@@ -215,8 +299,10 @@
             <!-- Line Chart -->
             <div class="col-md-6">
                 <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-line bw-ico-sky mr-2"></i>Created Entities Over Time</h5>
+                    </div>
                     <div class="card-body">
-                        <h5 class="card-title">Created Entities Over Time</h5>
                         <div id="lineChart"></div>
                     </div>
                 </div>
@@ -225,8 +311,10 @@
             <!-- Area Chart -->
             <div class="col-md-6">
                 <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-area bw-ico-amber mr-2"></i>Growth Trends</h5>
+                    </div>
                     <div class="card-body">
-                        <h5 class="card-title">Growth Trends</h5>
                         <div id="areaChart"></div>
                     </div>
                 </div>
@@ -235,77 +323,110 @@
     </div>
 
     <div class="container">
-        <!-- Category Stock Count Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="categoryStockCount" class="mb-4"></div>
+        <div class="row">
+            <!-- Category Stock Count Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-shapes bw-ico-purple mr-2"></i>Stock by Category</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="categoryStockCount"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fuel Type Stock Count Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-gas-pump bw-ico-teal mr-2"></i>Stock by Fuel Type</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="fuelStockCount"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-
-        <!-- Fuel Type Stock Count Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="fuelStockCount" class="mb-4"></div>
+        <div class="row">
+            <!-- Price Distribution Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-coins bw-ico-amber mr-2"></i>Price Distribution</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="priceDistribution"></div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Price Distribution Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="priceDistribution" class="mb-4"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Price vs Mileage Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="priceVsMileage" class="mb-4"></div>
+            <!-- Price vs Mileage Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-road bw-ico-navy mr-2"></i>Price vs Mileage</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="priceVsMileage"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Stock Count by Country -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="countryStockCount" class="mb-4"></div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-globe bw-ico-green mr-2"></i>Stocks by Country</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="countryStockCount"></div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="container">
-        <!-- Leads by Country Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="leadsByCountry" class="mb-4"></div>
+        <div class="row">
+            <!-- Leads by Country Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-map-marked-alt bw-ico-orange mr-2"></i>Leads by Destination Country</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="leadsByCountry"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leads by Status Chart -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-tasks bw-ico-red mr-2"></i>Leads by Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="leadsByStatus"></div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Leads by Status Chart -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="leadsByStatus" class="mb-4"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Leads Created Over Time -->
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div id="leadsOverTime" class="mb-4"></div>
+        <div class="row">
+            <!-- Leads Created Over Time -->
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0"><i class="fas fa-chart-line bw-ico-purple mr-2"></i>Leads Created Over Time</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="leadsOverTime"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -318,6 +439,8 @@
     <!-- Include ApexCharts via CDN -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script>
+        // Bwagen brand chart palette (shared by the chart blocks below)
+        var BW_PALETTE = ['#e31e25', '#123a56', '#ffb400', '#1c8f5a', '#3aa0ff', '#8e44ad', '#ff7043', '#00bcd4'];
         document.addEventListener("DOMContentLoaded", function() {
             // Bar Chart: Entity Counts
             var barOptions = {
@@ -354,19 +477,11 @@
                 },
                 fill: {
                     opacity: 0.9,
-                    colors: ['#007bff', '#28a745', '#dc3545'], // Set specific colors for each bar
+                    colors: ['#e31e25', '#123a56', '#ffb400'], // Brand colors for each bar
                 },
                 grid: {
                     borderColor: '#e3e3e3',
                     strokeDashArray: 5
-                },
-                title: {
-                    text: 'Entity Counts',
-                    style: {
-                        fontSize: '20px',
-                        fontWeight: 700,
-                        color: '#343a40'
-                    }
                 }
             };
             new ApexCharts(document.querySelector("#barChart"), barOptions).render();
@@ -380,7 +495,7 @@
                 },
                 series: [{{ $activeCount }}, {{ $inactiveCount }}],
                 labels: ['Active', 'Inactive'],
-                colors: ['#28a745', '#dc3545'], // Green for Active, Red for Inactive
+                colors: ['#1c8f5a', '#e31e25'], // Green for Active, Brand red for Inactive
                 legend: {
                     position: 'bottom',
                     labels: {
@@ -405,14 +520,6 @@
                                 }
                             }
                         }
-                    }
-                },
-                title: {
-                    text: 'Status Distribution',
-                    style: {
-                        fontSize: '20px',
-                        fontWeight: 700,
-                        color: '#343a40'
                     }
                 }
             };
@@ -451,7 +558,7 @@
                 markers: {
                     size: 6,
                     colors: ['#ffffff'],
-                    strokeColors: '#007bff',
+                    strokeColors: ['#e31e25', '#ffb400', '#3aa0ff'],
                     strokeWidth: 2
                 },
                 stroke: {
@@ -461,15 +568,7 @@
                 fill: {
                     opacity: 0.3
                 },
-                colors: ['#007bff', '#28a745', '#dc3545'], // Custom line colors for each series
-                title: {
-                    text: 'Entities Created Over Time',
-                    style: {
-                        fontSize: '20px',
-                        fontWeight: 700,
-                        color: '#343a40'
-                    }
-                },
+                colors: ['#e31e25', '#ffb400', '#3aa0ff'], // Brand palette per series
                 grid: {
                     borderColor: '#e3e3e3',
                     strokeDashArray: 5
@@ -519,21 +618,14 @@
                 markers: {
                     size: 5,
                     colors: ['#ffffff'],
-                    strokeColors: '#007bff',
+                    strokeColors: ['#e31e25', '#ffb400', '#3aa0ff'],
                     strokeWidth: 2
                 },
                 stroke: {
                     width: 3,
                     curve: 'smooth'
                 },
-                title: {
-                    text: 'Growth Trends Over Time',
-                    style: {
-                        fontSize: '20px',
-                        fontWeight: 700,
-                        color: '#343a40'
-                    }
-                },
+                colors: ['#e31e25', '#ffb400', '#3aa0ff'], // Brand palette per series
                 grid: {
                     borderColor: '#e3e3e3',
                     strokeDashArray: 5
@@ -581,16 +673,9 @@
                 type: 'pie',
                 height: 350
             },
+            colors: BW_PALETTE,
             series: {!! json_encode($stockCountByCategory->pluck('count')->toArray()) !!},
-            labels: {!! json_encode($stockCountByCategory->pluck('category')->toArray()) !!},
-            title: {
-                text: 'Stock by Category',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
-            }
+            labels: {!! json_encode($stockCountByCategory->pluck('category')->toArray()) !!}
         };
         new ApexCharts(document.querySelector("#categoryStockCount"), categoryOptions).render();
 
@@ -600,20 +685,19 @@
                 type: 'bar',
                 height: 350
             },
+            colors: BW_PALETTE,
+            plotOptions: {
+                bar: {
+                    distributed: true,
+                    columnWidth: '45%'
+                }
+            },
             series: [{
                 name: 'Stock Count',
                 data: {!! json_encode($stockCountByFuel->pluck('count')->toArray()) !!}
             }],
             xaxis: {
-                categories: {!! json_encode($stockCountByFuel->pluck('fuel')->toArray()) !!},
-            },
-            title: {
-                text: 'Stock by Fuel Type',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
+                categories: {!! json_encode($stockCountByFuel->pluck('fuel')->toArray()) !!}
             }
         };
         new ApexCharts(document.querySelector("#fuelStockCount"), fuelOptions).render();
@@ -624,18 +708,16 @@
                 type: 'histogram',
                 height: 350
             },
+            colors: BW_PALETTE,
+            plotOptions: {
+                bar: {
+                    distributed: true
+                }
+            },
             series: [{
                 name: 'Price',
                 data: {!! json_encode($priceDistribution->pluck('price')->toArray()) !!}
-            }],
-            title: {
-                text: 'Price Distribution',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
-            }
+            }]
         };
         new ApexCharts(document.querySelector("#priceDistribution"), priceOptions).render();
 
@@ -645,6 +727,7 @@
                 type: 'scatter',
                 height: 350
             },
+            colors: ['#3aa0ff'],
             series: [{
                 name: 'Price vs Mileage',
                 data: {!! json_encode(
@@ -662,14 +745,6 @@
                 title: {
                     text: 'Mileage'
                 }
-            },
-            title: {
-                text: 'Price vs Mileage',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
             }
         };
         new ApexCharts(document.querySelector("#priceVsMileage"), priceVsMileageOptions).render();
@@ -680,20 +755,19 @@
                 type: 'bar',
                 height: 350
             },
+            colors: BW_PALETTE,
+            plotOptions: {
+                bar: {
+                    distributed: true,
+                    columnWidth: '45%'
+                }
+            },
             series: [{
                 name: 'Stock Count',
                 data: {!! json_encode($stockCountByCountry->pluck('count')->toArray()) !!}
             }],
             xaxis: {
-                categories: {!! json_encode($stockCountByCountry->pluck('country')->toArray()) !!},
-            },
-            title: {
-                text: 'Stocks by Country',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
+                categories: {!! json_encode($stockCountByCountry->pluck('country')->toArray()) !!}
             }
         };
         new ApexCharts(document.querySelector("#countryStockCount"), countryOptions).render();
@@ -705,20 +779,19 @@
                 type: 'bar',
                 height: 350
             },
+            colors: BW_PALETTE,
+            plotOptions: {
+                bar: {
+                    distributed: true,
+                    columnWidth: '45%'
+                }
+            },
             series: [{
                 name: 'Leads Count',
                 data: {!! json_encode($leadsByCountry->pluck('count')->toArray()) !!}
             }],
             xaxis: {
                 categories: {!! json_encode($leadsByCountry->pluck('destination_country')->toArray()) !!}
-            },
-            title: {
-                text: 'Leads by Destination Country',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
             }
         };
         new ApexCharts(document.querySelector("#leadsByCountry"), countryOptions).render();
@@ -729,16 +802,9 @@
                 type: 'pie',
                 height: 350
             },
+            colors: BW_PALETTE,
             series: {!! json_encode($leadsByStatus->pluck('count')->toArray()) !!},
-            labels: {!! json_encode($leadsByStatus->pluck('status')->toArray()) !!},
-            title: {
-                text: 'Leads by Status',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
-                }
-            }
+            labels: {!! json_encode($leadsByStatus->pluck('status')->toArray()) !!}
         };
         new ApexCharts(document.querySelector("#leadsByStatus"), statusOptions).render();
 
@@ -748,6 +814,11 @@
                 type: 'line',
                 height: 350
             },
+            colors: ['#e31e25'],
+            stroke: {
+                width: 3,
+                curve: 'smooth'
+            },
             series: [{
                 name: 'Leads Created',
                 data: {!! json_encode($leadsByMonth->pluck('count')->toArray()) !!}
@@ -756,14 +827,6 @@
                 categories: {!! json_encode($leadsByMonth->pluck('month')->toArray()) !!},
                 title: {
                     text: 'Month'
-                }
-            },
-            title: {
-                text: 'Leads Created Over Time',
-                align: 'center',
-                style: {
-                    fontSize: '20px',
-                    fontWeight: 700
                 }
             }
         };

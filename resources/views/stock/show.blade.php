@@ -396,12 +396,11 @@
                 <div class="card-header">Uploaded Images</div>
                 <div class="card-body">
                     @if (isset($data->images) && $data->images)
-                        @foreach (explode(',', $data->images) as $img)
-                            @php
-                                $img = str_replace('"','',$img);
-                                $img = str_replace('[','',$img);
-                                $img = str_replace(']','',$img);
-                            @endphp
+                        @php
+                            $gallery = json_decode($data->images);
+                            $gallery = is_array($gallery) ? $gallery : [];
+                        @endphp
+                        @foreach ($gallery as $img)
                             <img src="{{ asset('uploads/stock/images/' . $img) }}" alt="{{ $img }}" width="400px">
                             <button class="btn btn-danger" type="button" onclick="removeFileFromServer('{{$img}}')"> <i class="fa fa-close"></i> Remove Image</button>
                             <hr>
