@@ -1,6 +1,11 @@
 <script src="{{ asset('web/js/1.4.jquery.min.js') }}" type="text/javascript"></script>
 <script src="{{ asset('web/js/1.8.jquery-ui.min.js') }}" type="text/javascript"></script>
 <script src="{{ asset('web/js/jquery-3.6.4.min.js') }}"></script>
+{{-- Select2 must bind while jQuery 3.6.4 is the active global: universal/jquery.js (1.11) and
+     Scripts/jquery-1.7.1.min.js below overwrite window.jQuery afterwards, so keep a reference.
+     The full build is required: containerCssClass/dropdownCssClass live in select2/compat/*. --}}
+<script src="{{ asset('assets/plugins/select2/dist/js/select2.full.min.js') }}"></script>
+<script type="text/javascript">window.BWJQ = window.jQuery;</script>
 
 {{-- get jQuery from the google apis --}}
 <script type="text/javascript" src="{{ asset('web/js/universal/jquery.js') }}"></script>

@@ -21,6 +21,7 @@ use App\Models\{
 };
 use Hash, File, Auth, DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use App\Mail\ContactRequestMail;
 use App\Mail\LeadRequestMail;
 use App\Mail\CommentReplyNotification;
@@ -103,30 +104,29 @@ class SiteController extends Controller
     public function blogs()
     {
         $pageName = request()->segment(count(request()->segments()));
-        $topThree = Blog::select('id', 'views', 'image', 'category_id', 'title', 'image', 'content', 'created_at')
+        $columns = ['id', 'views', 'image', 'category_id', 'title', 'content', 'created_at'];
+        $featuredIds = Blog::orderByDesc('views')->take(3)->pluck('id');
+
+        $topThree = Blog::with('category')
+                    ->select($columns)
                     ->orderByDesc('views')
                     ->take(3)
                     ->get();
-        $recent = Blog::select('id', 'views', 'image', 'category_id', 'title', 'image', 'content', 'created_at')
+        $recent = Blog::with('category')
+                    ->select($columns)
+                    ->whereNotIn('id', $featuredIds)
                     ->orderByDesc('created_at')
-                    ->take(4)
+                    ->take(6)
                     ->get();
-        $categories = BlogCategory::with('blogs')->orderByDesc('created_at')->get();
-        $popular = Blog::select('id', 'views', 'image', 'category_id', 'title', 'image', 'content', 'created_at')
+        $categories = BlogCategory::withCount('blogs')->orderByDesc('created_at')->get();
+        $popular = Blog::with('category')
+                    ->select($columns)
+                    ->whereNotIn('id', $featuredIds)
                     ->orderByDesc('views')
                     ->take(4)
                     ->get();
-        $random = Blog::select('id', 'views', 'image', 'category_id', 'title', 'image', 'content', 'created_at')
-                    ->inRandomOrder()
-                    ->take(12)
-                    ->get()
-                    ->chunk(4);
-        $randomLast = Blog::select('id', 'views', 'image', 'category_id', 'title', 'image', 'content', 'created_at')
-                    ->inRandomOrder()
-                    ->take(6)
-                    ->get();
 
-        return view('site.blogs', compact('pageName', 'topThree', 'recent', 'categories', 'popular', 'random', 'randomLast'));
+        return view('site.blogs', compact('pageName', 'topThree', 'recent', 'categories', 'popular'));
     }
 
     public function blog_details($id)
@@ -352,7 +352,9 @@ class SiteController extends Controller
     {
         $stocksIds = array();
         $pageName = request()->segment(count(request()->segments()));
-        $stocks = Stock::OrderBy('id', 'DESC');
+        $stocks = Stock::with([
+            'make', 'model', 'fcountry', 'ffuel', 'ftransmission', 'fstock_action',
+        ]);
 
         if(isset($request->slug) && $request->slug) {
             $deals = Section::where('slug', $request->slug)->first();
@@ -412,7 +414,7 @@ class SiteController extends Controller
         }
 
         $totalCount = $stocks->count();
-        $stocks = $stocks->orderBy('created_at', 'desc')->paginate(10);
+        $stocks = $stocks->orderBy('created_at', 'desc')->orderBy('id', 'desc')->paginate(10);
         // $stocks = $stocks->orderBy('created_at', 'desc')->get();
         return view('site.listings', compact('stocks', 'pageName', 'totalCount'));
     }
@@ -420,7 +422,10 @@ class SiteController extends Controller
     public function details($id)
     {
         $pageName = request()->segment(count(request()->segments()));
-        $data = Stock::findorfail($id);
+        $data = Stock::with([
+            'make', 'model', 'package', 'fcountry', 'fcolor',
+            'ffuel', 'fsteering', 'ftransmission', 'fdrive', 'fstock_action',
+        ])->findorfail($id);
         $standard_features = isset($data->standard_features) ? json_decode($data->standard_features) : [];
         return view('site.details', compact('data', 'standard_features', 'pageName'));
     }
@@ -428,15 +433,16 @@ class SiteController extends Controller
     public function submit_request(Request $request) {
          // Validate the incoming request
          $validator = Validator::make($request->all(), [
-            'name' => 'required|max:50',
-            'email' => 'required|email|max:255',
-            'phone' => 'required|max:25',
-            'make' => 'nullable',
-            'model' => 'nullable',
-            'package' => 'nullable',
-            'message' => 'required|max:500',
+            'name' => 'required|string|max:40',
+            'email' => 'required|string|email|max:40',
+            'phone' => 'required|string|max:25|regex:/^\+?[0-9]{6,25}$/',
+            'make' => 'nullable|string|max:70',
+            'model' => 'nullable|string|max:70',
+            'package' => 'nullable|string|max:70',
+            'message' => 'required|string|max:500',
             'g-recaptcha-response' => 'required|captcha',
         ], [
+            'phone.regex' => 'Please enter a valid phone number.',
             'g-recaptcha-response.required' => 'Please complete the CAPTCHA.',
             'g-recaptcha-response.captcha' => 'Invalid CAPTCHA response. Try again.',
         ]);
@@ -518,7 +524,7 @@ class SiteController extends Controller
         }
 
         return response()->json([
-            'success' => true,
+            'success' => false,
             'message' => 'Request not submitted!',
             'data' => $contactForm,
         ], 400);
@@ -527,16 +533,18 @@ class SiteController extends Controller
     public function quote_requests(Request $request) {
         // Validate the incoming request
         $validator = Validator::make($request->all(), [
-            'name' => 'required|max:50',
-            'email' => 'required|email|max:50',
-            'phone' => 'required|max:25',
-            'destination_country' => 'required',
-            'destination_port' => 'required',
-            'address' => 'required',
-            'city' => 'required',
-            'comments' => 'required|max:500',
+            'name' => 'required|string|max:50',
+            'email' => 'required|string|email|max:50',
+            'phone' => 'required|string|max:25|regex:/^\+?[0-9]{6,25}$/',
+            'destination_country' => ['required', 'string', Rule::in(config('global.countries', []))],
+            'destination_port' => 'required|string|max:50',
+            'address' => 'required|string|max:255',
+            'city' => 'required|string|max:30',
+            'comments' => 'required|string|max:500',
             'g-recaptcha-response' => 'required|captcha',
         ], [
+            'phone.regex' => 'Please enter a valid phone number.',
+            'destination_country.in' => 'Please select a valid destination country.',
             'g-recaptcha-response.required' => 'Please complete the CAPTCHA.',
             'g-recaptcha-response.captcha' => 'Invalid CAPTCHA response. Try again.',
         ]);
@@ -621,7 +629,7 @@ class SiteController extends Controller
        }
 
        return response()->json([
-           'success' => true,
+           'success' => false,
            'message' => 'Request not submitted!',
            'data' => $contactForm,
        ], 400);

@@ -175,7 +175,7 @@
             brandStatusText: 'Typically replies within a day',
             buttonSize: 'medium',
             buttonPosition: 'bottom-right',
-            phoneNumber: '447982312743',
+            phoneNumber: '923408376090',
             welcomeMessage: 'Welcome to Bwagen!',
             prefillMessages: 'I am looking for:',
             replyOptions: 'Support Assitance,Billing & Payment Queries,Inquiry Queries'
@@ -233,7 +233,7 @@
             if (reduce) return;
 
             doc.classList.add('bw-js');
-            var targets = document.querySelectorAll('.list-grid, .list-list, .popular-brands a, .body-type a, .support-card, h2.heading-large, .heading-gray-large, .quote-box, .sidebar-from-box');
+            var targets = document.querySelectorAll('.list-grid, .list-list, .bwl-card, .popular-brands a, .body-type a, .support-card, h2.heading-large, .heading-gray-large, .quote-box, .sidebar-from-box');
             if ('IntersectionObserver' in window && targets.length) {
                 var perParent = new Map();
                 var io = new IntersectionObserver(function (entries) {

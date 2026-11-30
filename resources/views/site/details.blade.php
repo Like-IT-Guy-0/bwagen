@@ -1,381 +1,739 @@
 @extends('layouts.web.app')
 
+@section('OptionalCSS')
+    <style>
+        .bwq-section {
+            margin: 46px 0 26px;
+            scroll-margin-top: 96px;
+        }
+
+        .bwq-card {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            padding: 34px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 20px;
+            background: var(--bw-navy-gradient);
+            box-shadow: 0 24px 60px rgba(7, 27, 43, .2);
+        }
+
+        .bwq-card::before {
+            position: absolute;
+            z-index: -1;
+            top: -260px;
+            right: -180px;
+            width: 460px;
+            height: 460px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(227, 30, 37, .2), transparent 68%);
+            content: "";
+        }
+
+        .bwq-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 26px;
+            padding-bottom: 26px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .bwq-icon {
+            display: grid;
+            flex: 0 0 54px;
+            width: 54px;
+            height: 54px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 15px;
+            background: rgba(227, 30, 37, .18);
+            color: #fff;
+            font-size: 23px;
+        }
+
+        .bwq-heading {
+            min-width: 0;
+        }
+
+        .bwq-eyebrow {
+            color: var(--bw-amber-soft);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .bwq-heading h2 {
+            margin: 2px 0 6px;
+            color: #fff;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: .6px;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .bwq-heading p {
+            max-width: 650px;
+            margin: 0;
+            color: #c4d2df;
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        .bwq-badge {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 7px;
+            margin-left: auto;
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            color: #e7eef6;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bwq-badge i {
+            color: var(--bw-amber-soft);
+        }
+
+        .bwq-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 18px 16px;
+        }
+
+        .bwq-field {
+            min-width: 0;
+        }
+
+        .bwq-field--third {
+            grid-column: span 2;
+        }
+
+        .bwq-field--wide {
+            grid-column: span 4;
+        }
+
+        .bwq-field--full {
+            grid-column: 1 / -1;
+        }
+
+        .bwq-field label {
+            display: block;
+            margin: 0 0 7px;
+            color: #e6edf5;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .bwq-required {
+            margin-left: 4px;
+            color: var(--bw-amber-soft);
+        }
+
+        .bwq-form .form-control-KI {
+            height: 50px;
+            margin: 0;
+            padding: 0 14px;
+            border: 1px solid #3b536b;
+            border-radius: 9px;
+            background-color: #fff;
+            color: var(--bw-ink);
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(7, 27, 43, .12);
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .bwq-form .form-control-KI::placeholder {
+            color: #8799aa;
+        }
+
+        .bwq-form .form-control-KI:hover {
+            border-color: #617a91;
+        }
+
+        .bwq-form .form-control-KI:focus {
+            border-color: var(--bw-red);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(227, 30, 37, .2);
+        }
+
+        .bwq-form textarea.form-control-KI {
+            height: auto;
+            min-height: 132px;
+            padding-top: 12px;
+            padding-bottom: 12px;
+            line-height: 1.55;
+            resize: vertical;
+        }
+
+        .bwq-form .form-control-KI.is-invalid,
+        .bwq-select2.select2-selection--single.is-invalid {
+            border-color: #ff7b86;
+            box-shadow: 0 0 0 3px rgba(255, 92, 108, .18);
+        }
+
+        .bwq-phone .iti {
+            width: 100%;
+        }
+
+        .bwq-phone #quote-phone {
+            padding-left: 88px;
+        }
+
+        .bwq-field .select2-container {
+            display: block;
+            max-width: 100%;
+        }
+
+        .bwq-select2.select2-selection--single {
+            height: 50px;
+            border: 1px solid #3b536b;
+            border-radius: 9px;
+            background: #fff;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .bwq-field .select2-container--focus .bwq-select2,
+        .bwq-field .select2-container--open .bwq-select2 {
+            border-color: var(--bw-red);
+            box-shadow: 0 0 0 3px rgba(227, 30, 37, .2);
+        }
+
+        .bwq-select2.select2-selection--single .select2-selection__rendered {
+            padding-left: 14px;
+            padding-right: 34px;
+            color: var(--bw-ink);
+            font-family: 'Barlow', 'Open Sans', sans-serif;
+            font-size: 15px;
+            line-height: 48px;
+        }
+
+        .bwq-select2.select2-selection--single .select2-selection__placeholder {
+            color: #8799aa;
+        }
+
+        .bwq-select2.select2-selection--single .select2-selection__arrow {
+            top: 1px;
+            right: 2px;
+            width: 32px;
+            height: 48px;
+        }
+
+        .bwq-select2-drop.select2-dropdown {
+            border: 1px solid #c9d4e0;
+            border-radius: 10px;
+            overflow: hidden;
+            font-family: 'Barlow', 'Open Sans', sans-serif;
+            box-shadow: 0 18px 40px rgba(7, 27, 43, .22);
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-results__option {
+            padding: 9px 13px;
+            color: var(--bw-text);
+            font-size: 14px;
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-results__option[aria-selected="true"] {
+            background: #eef3f9;
+            color: var(--bw-navy-700);
+            font-weight: 600;
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-results__option--highlighted,
+        .bwq-select2-drop.select2-dropdown .select2-results__option--highlighted[aria-selected="true"] {
+            background: var(--bw-navy-700);
+            color: #fff;
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-search--dropdown {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--bw-line);
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-search__field {
+            width: 100%;
+            height: 36px;
+            padding: 0 11px;
+            border: 1px solid #c9d4e0;
+            border-radius: 8px;
+            color: var(--bw-ink);
+            font-family: 'Barlow', 'Open Sans', sans-serif;
+            font-size: 14px;
+        }
+
+        .bwq-select2-drop.select2-dropdown .select2-search__field:focus {
+            border-color: var(--bw-red);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(227, 30, 37, .14);
+        }
+
+        .bwq-error {
+            margin-top: 6px;
+            color: #ffd5d9;
+            font-size: 12.5px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .bwq-captcha {
+            min-height: 78px;
+            margin-top: 22px;
+        }
+
+        .bwq-captcha > div {
+            max-width: 100%;
+        }
+
+        .bwq-form-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+        }
+
+        .bwq-form-meta {
+            min-width: 0;
+        }
+
+        .bwq-required-note {
+            margin: 0;
+            color: #b8c8d7;
+            font-size: 12.5px;
+        }
+
+        .bwq-required-note span {
+            color: var(--bw-amber-soft);
+        }
+
+        .bwq-form-status {
+            min-height: 20px;
+            margin: 6px 0 0;
+            color: #dce7f1;
+            font-size: 13px;
+        }
+
+        .bwq-submit {
+            display: inline-flex;
+            flex-shrink: 0;
+            min-width: 220px;
+            min-height: 50px;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 12px 24px;
+            border: 0;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .bwq-submit i {
+            margin: 0;
+        }
+
+        .bwq-submit:focus-visible {
+            outline: 3px solid var(--bw-amber-soft);
+            outline-offset: 3px;
+        }
+
+        .bwq-submit:disabled {
+            cursor: wait;
+            opacity: .7;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @media (max-width: 900px) {
+            .bwq-card {
+                padding: 28px;
+            }
+
+            .bwq-header {
+                flex-wrap: wrap;
+            }
+
+            .bwq-badge {
+                margin-left: 72px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .bwq-section {
+                margin-top: 32px;
+            }
+
+            .bwq-card {
+                padding: 24px 20px;
+                border-radius: 16px;
+            }
+
+            .bwq-header {
+                gap: 14px;
+                margin-bottom: 22px;
+                padding-bottom: 22px;
+            }
+
+            .bwq-icon {
+                flex-basis: 46px;
+                width: 46px;
+                height: 46px;
+                border-radius: 13px;
+                font-size: 20px;
+            }
+
+            .bwq-heading h2 {
+                font-size: 29px;
+            }
+
+            .bwq-badge {
+                margin-left: 60px;
+            }
+
+            .bwq-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
+            }
+
+            .bwq-field--third,
+            .bwq-field--wide,
+            .bwq-field--full {
+                grid-column: auto;
+            }
+
+            .bwq-form-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .bwq-submit {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .bwq-card {
+                padding: 20px 14px;
+            }
+
+            .bwq-badge {
+                margin-left: 0;
+            }
+
+            .bwq-captcha {
+                height: 74px;
+                overflow: hidden;
+            }
+
+            .bwq-captcha > div {
+                transform: scale(.84);
+                transform-origin: left top;
+            }
+        }
+    </style>
+@endsection
+
 @section('content')
-    <!-- owl carousel -->
-    <link href="{{ asset('web/css/owl.transitions.css') }}" rel="stylesheet">
-    <link href="{{ asset('web/css/owl.carousel.css') }}" rel="stylesheet">
-
-    <header>
-        <div class="main-header-inner">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="heading-inner">
-                            {{ $data->make->name ?? 'Unknown Make' }} {{ $data->model->name ?? 'Unknown Model' }}
-                            {{ ' | ' . $data->registration_year ?? 'N/A' }}
-                        </div>
-
-                        <div class="breadcrumb">
-                            <a href="{{ url('/') }}">Home</a> / <a href="{{ url('/') }}">Used Cars</a> /
-                            {{ $data->make->name ?? 'Unknown Make' }} {{ $data->model->name ?? 'Unknown Model' }}
-                            {{ ' | ' . $data->registration_year ?? 'N/A' }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
-
     @php
         // stocks.images is a MySQL JSON column, so it always comes back as '["a", "b"]'.
         $gallery = json_decode($data->images);
         $gallery = is_array($gallery) ? $gallery : [];
+        $slides = array_values(array_filter(array_merge([$data->title_image], $gallery)));
+        $slideCount = count($slides);
+        $carTitle = trim(($data->make->name ?? 'Unknown Make') . ' ' . ($data->model->name ?? 'Unknown Model'));
+        $features = is_array($standard_features) ? $standard_features : [];
+        $refId = strtoupper(substr($data->id, 0, 6));
+        // 6 of the 86 stocks have no engine displacement; those cells must not render.
+        $engine = trim((string) $data->engine_stock);
+        $stripCells = array_values(array_filter([
+            ['Mileage', number_format($data->mileage) . ' km'],
+            $engine !== '' ? ['Engine', $engine . ' cc'] : null,
+            ['Fuel', $data->ffuel->value ?? ''],
+            ['Gearbox', $data->ftransmission->value ?? ''],
+            ['Drive', $data->fdrive->value ?? ''],
+        ]));
     @endphp
 
-    <div class="container vechile-detail-page mt-30" id="vechile-detail-page">
-        <div class="row mt-10 mb-10">
-            <div class="col-md-6  ">
-                <div class="col-md-12 mb-20">
-                    <div id="sync1" class="owl-carousel">
-                        <div class="item">
-                            <img id="MainContent_rptImages_img_0" class="vehicle-detail" alt="{{ $data->title_image }}"
-                                src="{{ asset('uploads/stock/images/' . $data->title_image) }}" loading="lazy" />
-                        </div>
+    <section class="bwd-band">
+        <div class="container">
+            <nav class="bwd-crumb" aria-label="Breadcrumb">
+                <a href="{{ url('/') }}">Home</a>
+                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                <a href="{{ url('/listings') }}">All cars</a>
+                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                <span>{{ $carTitle }}</span>
+            </nav>
 
-                        @foreach ($gallery as $key => $image)
-                            <div class="item">
-                                <img id="MainContent_rptImages_img_{{ $key + 1 }}" class="vehicle-detail"
-                                    alt=""
-                                    src="{{ asset('uploads/stock/images/' . $image) }}" loading="lazy" />
-                            </div>
+            <div class="bwd-band-id">
+                <h1 class="bwd-title">{{ $carTitle }} <span>{{ $data->registration_year ?: 'N/A' }}</span></h1>
+                <p class="bwd-ref">
+                    Ref. {{ $refId }}
+                    <i class="fa fa-circle" aria-hidden="true"></i>
+                    Chassis {{ $data->chassis_number }}
+                    @if ($data->fcountry->value ?? '')
+                        <i class="fa fa-circle" aria-hidden="true"></i>
+                        {{ $data->fcountry->value }}
+                    @endif
+                </p>
+            </div>
+
+            <ul class="bwd-strip">
+                @foreach ($stripCells as $cell)
+                    <li><span>{{ $cell[0] }}</span><strong>{{ $cell[1] }}</strong></li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+
+    <div class="container bwd-page" id="vechile-detail-page">
+        <div class="bwd-grid">
+            <div class="bwd-media">
+                <div class="bwd-stage">
+                    <img id="bwdStage" class="bwd-stage-img"
+                        src="{{ asset('uploads/stock/images/' . $slides[0]) }}"
+                        alt="{{ $carTitle }} — photo 1 of {{ $slideCount }}" />
+
+                    @if ($slideCount > 1)
+                        <button type="button" class="bwd-arrow bwd-arrow-prev" aria-label="Previous photo">
+                            <i class="fa fa-angle-left" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="bwd-arrow bwd-arrow-next" aria-label="Next photo">
+                            <i class="fa fa-angle-right" aria-hidden="true"></i>
+                        </button>
+                        <span class="bwd-counter"><span id="bwdIndex">1</span> / {{ $slideCount }}</span>
+                    @endif
+
+                    @if ($data->fstock_action->value ?? false)
+                        <span class="bwd-flag">{{ strtoupper($data->fstock_action->value) }}</span>
+                    @endif
+                </div>
+
+                @if ($slideCount > 1)
+                    <div class="bwd-thumbs" role="tablist" aria-label="Photo thumbnails">
+                        @foreach ($slides as $i => $slide)
+                            <button type="button" role="tab" class="bwd-thumb{{ $i === 0 ? ' is-active' : '' }}"
+                                data-index="{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}"
+                                aria-label="Photo {{ $i + 1 }} of {{ $slideCount }}">
+                                <img src="{{ asset('uploads/stock/images/' . $slide) }}" alt=""
+                                    loading="{{ $i < 4 ? 'eager' : 'lazy' }}" />
+                            </button>
                         @endforeach
                     </div>
-
-                    <div id="sync2" class="owl-carousel">
-                        <div class="item">
-                            <img id="MainContent_rptImages2_img_0" class="vehicle-detail" alt="{{ $data->title_image }}"
-                                src="{{ asset('uploads/stock/images/' . $data->title_image) }}" loading="lazy" />
-                        </div>
-
-                        @foreach ($gallery as $key => $image)
-                            <div class="item">
-                                <img id="MainContent_rptImages2_img_{{ $key + 1 }}" class="vehicle-detail"
-                                    alt="{{ $image }}"
-                                    src="{{ asset('uploads/stock/images/' . $image) }}" />
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
+                @endif
             </div>
-            <div class="col-md-6 gray-bg">
-                <div class="heading">
-                    {{ $data->make->name ?? 'Unknown Make' }} {{ $data->model->name ?? 'Unknown Model' }}
-                    {{ ' | ' . $data->registration_year ?? 'N/A' }}
-                </div>
-                <div class="basic-detail">
-                    {{-- 1629 --}}
+
+            <aside class="bwd-summary">
+                <div class="bwd-price">
+                    <span class="bwd-price-label">Current price</span>
+                    <strong class="bwd-price-value">
+                        {{ config('global.amount_currency') }} {{ number_format($data->price) }}
+                    </strong>
+                    <span class="bwd-price-term">FOB</span>
+                    <p class="bwd-price-note">
+                        FOB is the price of this car at the Japanese port. Ocean freight, insurance and
+                        your country's customs duty are quoted separately — ask us for a landed cost.
+                    </p>
                 </div>
 
-
-                <div class="col-md-6 price">
-                    Current Price <span style="padding-bottom: 20px !important;">
-                        {{ config('global.amount_currency') }} {{ "FOB(".number_format($data->price).")" }}
-                    </span>
-
+                <div class="bwd-actions">
+                    <a class="bwd-cta KI-btn" href="#divDetails">
+                        <i class="fa fa-envelope-o" aria-hidden="true"></i> Get a price quote
+                    </a>
+                    <a class="bwd-alt" href="{{ url('/contact-us') }}">
+                        <i class="fa fa-question-circle-o" aria-hidden="true"></i> How buying works
+                    </a>
                 </div>
 
-                <div class="col-md-6 price">
-                    <span>{{ isset($data->fstock_action->value) ? strtoupper($data->fstock_action->value) : "" }}</span>
-                    <br />
-                </div>
-
-                <div class="col-md-12">
-                    <a class="mt-10 mb-10 KI-btn btn-fullwith" href="#divDetails">Get A Price Quote Now</a>
-
-                </div>
-
-                <div class="col-md-12 mb-20">
-                    <div class="heading-small">Stock Details</div>
-                    <hr class="hr-sep">
-                </div>
-
-                {{-- <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Ref. No.</div>
-                    <div class="col-md-7">
-                        <strong>
-                            1629</strong>
-                    </div>
-                </div> --}}
-
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Chassis No.</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->chassis_number }}</strong>
-                    </div>
-                </div>
-
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Engine Size</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->engine_stock }} cc</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Location</div>
-                    <div class="col-md-7">
-                        <strong>{{ strtoupper($data->fcountry->value) }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Package</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->package->name }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Drive</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->fdrive->value }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Transmission</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->ftransmission->value }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Registration</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->registration_year . ' / ' . $data->registration_month }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Manufacture</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->manufacture_year . ' / ' . $data->manufacture_month }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Mileage</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->mileage }} km</strong>
-                    </div>
-                </div>
-                {{-- <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Engine Code</div>
-                    <div class="col-md-7">
-                        <strong>
-                        </strong>
-                    </div>
-                </div> --}}
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Steering</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->fsteering->value }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Ext. Color</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->fcolor->value }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Fuel</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->ffuel->value }}</strong>
-                    </div>
-                </div>
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Seats</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->seats }}</strong>
-                    </div>
-                </div>
-
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Doors</div>
-                    <div class="col-md-7">
-                        <strong>{{ $data->doors }}</strong>
-                    </div>
-                </div>
-
-                <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Weight</div>
-                    <div class="col-md-7">
-                        {{-- <strong>{{ $data->weight }}</strong> --}}
-                        <strong>{{ "-" }}</strong>
-                    </div>
-                </div>
-                {{-- <div class="col-md-6 stock-detail">
-                    <div class="col-md-5">Max. Cap</div>
-                    <div class="col-md-7">
-                        <strong>
-                            kg</strong>
-                    </div>
-                </div> --}}
-            </div>
+                <h2 class="bwd-sub">Stock details</h2>
+                <dl class="bwd-specs">
+                    <div><dt>Ref. No.</dt><dd>{{ $refId }}</dd></div>
+                    <div><dt>Chassis No.</dt><dd>{{ $data->chassis_number }}</dd></div>
+                    <div><dt>Engine size</dt><dd>{{ $engine !== '' ? $engine . ' cc' : '—' }}</dd></div>
+                    <div><dt>Mileage</dt><dd>{{ number_format($data->mileage) }} km</dd></div>
+                    <div><dt>Location</dt><dd>{{ strtoupper($data->fcountry->value ?? '—') }}</dd></div>
+                    <div><dt>Package</dt><dd>{{ $data->package->name }}</dd></div>
+                    <div><dt>Drive</dt><dd>{{ $data->fdrive->value ?? '—' }}</dd></div>
+                    <div><dt>Transmission</dt><dd>{{ $data->ftransmission->value ?? '—' }}</dd></div>
+                    <div><dt>Steering</dt><dd>{{ $data->fsteering->value ?? '—' }}</dd></div>
+                    <div><dt>Fuel</dt><dd>{{ $data->ffuel->value ?? '—' }}</dd></div>
+                    <div><dt>Ext. colour</dt><dd>{{ $data->fcolor->value ?? '—' }}</dd></div>
+                    <div><dt>Seats / Doors</dt><dd>{{ $data->seats }} / {{ $data->doors }}</dd></div>
+                    <div><dt>Registration</dt><dd>{{ $data->registration_year . ' / ' . $data->registration_month }}</dd></div>
+                    <div><dt>Manufacture</dt><dd>{{ $data->manufacture_year . ' / ' . $data->manufacture_month }}</dd></div>
+                    <div><dt>Weight</dt><dd>{{ number_format($data->weight) }} kg</dd></div>
+                </dl>
+            </aside>
         </div>
-        <div class="row">
-            <div class="col-md-12 ">
-                <div class="col-md-12 mb-20">
-                    <div class="heading-small">Accessories & Options</div>
-                    <hr class="hr-sep">
-                </div>
-                <div class="col-md-3 accessories">
-                    <ul id="MainContent_ul1">
-                        <li id="MainContent_liHasCDPlayer" class="{{ in_array("cd_player",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">CD Player</li>
-                        <li id="MainContent_liHasPowerSteering" class="{{ in_array("power_steering",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Power Steering</li>
-                        <li id="MainContent_liHasAirbag" class="{{ in_array("airbag",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Airbag</li>
-                        <li id="MainContent_liHasTV" class="{{ in_array("tv",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">TV</li>
-                        <li id="MainContent_liHasRearSpoiler" class="{{ in_array("rear_spoiler",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Rear Spoiler</li>
-                        <li id="MainContent_liHasWheelSpanner" class="{{ in_array("wheel_spanner",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Wheel Spanner</li>
-                        <li id="MainContent_liHasKeylessEntry" class="{{ in_array("keyless_entry",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Keyless Entry</li>
-                        <li id="MainContent_liHasAllowWheels" class="{{ in_array("alloy_wheels",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Alloy Wheels</li>
-                        <li id="MainContent_liHasABS" class="{{ in_array("abs",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">ABS</li>
 
-                    </ul>
-                </div>
-                <div class="col-md-3 accessories">
-                    <ul id="MainContent_ul2">
-                        <li id="MainContent_liHasSunRoof" class="{{ in_array("sunroof",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Sun Roof </li>
-                        <li id="MainContent_liHasPowerWindow" class="{{ in_array("power_window",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Power Window</li>
-                        <li id="MainContent_liHasAMFMRadio" class="{{ in_array("radio",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">AM/FM Radio</li>
-                        <li id="MainContent_liHasPowerSeat" class="{{ in_array("power_seat",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Power Seat</li>
-                        <li id="MainContent_liHasCentralLocking" class="{{ in_array("central_locking",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Cental Locking</li>
-                        <li id="MainContent_liHasFogLights" class="{{ in_array("fog_lights",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Fog Lights</li>
-                        <li id="MainContent_liHasOneOwner" class="{{ in_array("one_owner",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">One Owner</li>
-                        <li id="MainContent_liHasPowerMirror" class="{{ in_array("power_mirror",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Power Mirror</li>
-                        <li id="MainContent_liHasSideSkirts" class="{{ in_array("side_skirts",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Side Skirts</li>
-                    </ul>
-                </div>
-                <div class="col-md-3 accessories">
-                    <ul id="MainContent_ul3">
-                        <li id="MainContent_liHasLeatherSuit" class="{{ in_array("leather_seat",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Leather Seat</li>
-                        <li id="MainContent_liHasAC" class="{{ in_array("air_conditioning",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">A/C</li>
-                        <li id="MainContent_liHasCDChanger" class="{{ in_array("cd_changer",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">CD Changer</li>
-                        <li id="MainContent_liHasBackTire" class="{{ in_array("back_tire",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Back Tire</li>
-                        <li id="MainContent_liHasJack" class="{{ in_array("jack",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Jack</li>
-                        <li id="MainContent_liHasBackCamera" class="{{ in_array("back_camera",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Back Camera</li>
-                        <li id="MainContent_liHasNavigation" class="{{ in_array("navigation",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Navigation</li>
-                        <li id="MainContent_liHasSpareTire" class="{{ in_array("spare_tire",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Spare Tire</li>
-                        <li id="MainContent_liHasPushStart" class="{{ in_array("push_start",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Push Start</li>
-                    </ul>
-                </div>
-                <div class="col-md-3 accessories">
-                    <ul id="MainContent_ul4">
-                        <li id="MainContent_liHasFrontLipSpoiler" class="{{ in_array("front_lip_spoiler",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Front Lip Spoiler</li>
-                        <li id="MainContent_liHasNonSmoker" class="{{ in_array("non_smoker",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Non-Smoker</li>
-                        <li id="MainContent_liHasSideAirbag" class="{{ in_array("side_airbag",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Side Airbag</li>
-                        <li id="MainContent_liHasBodyKit" class="{{ in_array("body_kit",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Body Kit</li>
-                        <li id="MainContent_liHasDVD" class="{{ in_array("dvd",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">DVD</li>
-                        <li id="MainContent_liHasGrillGuard" class="{{ in_array("grill_guard",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Grill Guard</li>
-                        <li id="MainContent_liHasTurbo" class="{{ in_array("turbo",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">Turbo</li>
-                        <li id="MainContent_liHas4WD" class="{{ in_array("4WD",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">4WD</li>
-                        <li id="MainContent_liHas2WD" class="{{ in_array("2WD",$standard_features) ? 'icon-check' : 'icon-uncheck' }}">2WD</li>
-                    </ul>
-                </div>
+        <section class="bwd-feats">
+            <div class="bwd-feats-head">
+                <h2 class="bwd-sub">Accessories &amp; options</h2>
+                <span class="bwd-feats-count">
+                    {{ count(array_filter($features)) }} of 36 fitted
+                </span>
             </div>
-        </div>
+
+            @php
+                $optionGroups = [
+                    [['cd_player', 'CD Player'], ['power_steering', 'Power Steering'], ['airbag', 'Airbag'],
+                        ['tv', 'TV'], ['rear_spoiler', 'Rear Spoiler'], ['wheel_spanner', 'Wheel Spanner'],
+                        ['keyless_entry', 'Keyless Entry'], ['alloy_wheels', 'Alloy Wheels'], ['abs', 'ABS']],
+                    [['sunroof', 'Sunroof'], ['power_window', 'Power Window'], ['radio', 'AM/FM Radio'],
+                        ['power_seat', 'Power Seat'], ['central_locking', 'Central Locking'], ['fog_lights', 'Fog Lights'],
+                        ['one_owner', 'One Owner'], ['power_mirror', 'Power Mirror'], ['side_skirts', 'Side Skirts']],
+                    [['leather_seat', 'Leather Seat'], ['air_conditioning', 'A/C'], ['cd_changer', 'CD Changer'],
+                        ['back_tire', 'Back Tire'], ['jack', 'Jack'], ['back_camera', 'Back Camera'],
+                        ['navigation', 'Navigation'], ['spare_tire', 'Spare Tire'], ['push_start', 'Push Start']],
+                    [['front_lip_spoiler', 'Front Lip Spoiler'], ['non_smoker', 'Non-Smoker'], ['side_airbag', 'Side Airbag'],
+                        ['body_kit', 'Body Kit'], ['dvd', 'DVD'], ['grill_guard', 'Grill Guard'],
+                        ['turbo', 'Turbo'], ['4WD', '4WD'], ['2WD', '2WD']],
+                ];
+            @endphp
+
+            <ul class="bwd-feats-list">
+                @foreach ($optionGroups as $group)
+                    @foreach ($group as $option)
+                        @php $on = in_array($option[0], $features); @endphp
+                        <li class="bwd-feat {{ $on ? 'is-on' : 'is-off' }}">
+                            <i class="fa {{ $on ? 'fa-check-circle' : 'fa-times-circle' }}" aria-hidden="true"></i>
+                            {{ $option[1] }}
+                        </li>
+                    @endforeach
+                @endforeach
+            </ul>
+        </section>
 
         @include('site.partials.lead')
 
-        <div class="row">
-            <div class="col-md-12">
-                <div class="detail-regis">
-                    <span>* [Registration Year/month] is a registration date in Stock Country.</span><br>
-                    <span>* [Manufacture Year/month] is provided by database provider.</span> Sikander
-                    Corporation shall not be responsible for any loss, damages and troubles caused by this
-                    information.<br>
-                    You need to look up the Import Regulation of your country for this vehicle.<br>
-                    The actual weight may differ from the above one.
-                </div>
-            </div>
-        </div>
+        <p class="bwd-note">
+            * Registration year/month is the registration date in the stock country.
+            * Manufacture year/month is supplied by the database provider and {{ config('app.name') }} is not
+            responsible for loss or damage caused by this information.<br>
+            Check the import regulations of your own country for this vehicle. Actual weight may differ.
+        </p>
 
-        <div class="row mb-30 ">
+        <div class="row mb-30">
             <div class="col-md-4">
                 <div class="how-get-profoma">
-                    <div class="heading-profoma-red">How to get a profoma Inovice</div>
-                    <div class="heading-profoma">To get profoma invoice, Please do the followins:</div>
+                    <div class="heading-profoma-red">How to get a proforma invoice</div>
+                    <div class="heading-profoma">To get a proforma invoice, please do the following:</div>
                 </div>
             </div>
             <div class="col-md-8 profoma-steps">
                 <div class="col-md-3">
-
                     <div class="heading-step">Step 01</div>
-                    <p>Fill out the required fields above and click the Inquiry button.</p>
+                    <p>Fill out the enquiry fields below and submit the form.</p>
                 </div>
                 <div class="col-md-3">
-
                     <div class="heading-step">Step 02</div>
-                    <p>You will receive a quotation from Japness Auto Trade via email.</p>
+                    <p>You will receive a quotation from {{ config('app.name') }} by email.</p>
                 </div>
                 <div class="col-md-3">
-
                     <div class="heading-step">Step 03</div>
                     <p>Reply to the email if you accept the quotation.</p>
                 </div>
                 <div class="col-md-3">
-
                     <div class="heading-step">Step 04</div>
-                    <p>We will issue a Proforma Invoice once you completed the steps above.</p>
+                    <p>We issue the Proforma Invoice once the steps above are complete.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
-    {{-- <script src="https://cdn.jsdelivr.net/combine/npm/jquery@3.3.1,npm/jquery-migrate@3.0.1" type="text/javascript">
-    </script> --}}
-    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js"
-        integrity="sha384-wHAiFfRlMFy6i5SRaxvfOCifBUQy1xHdJ/yoi7FRNXMRBu5WHdZYu1hA6ZOblgut" crossorigin="anonymous">
-    </script> -->
-    <script src="{{ asset('web/js/jquery-3.6.4.min.js') }}"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/js/bootstrap.min.js"
-        integrity="sha384-B0UglyR+jN6CkvvICOB2joaf5I4l3gm9GU6Hc1og6Ls7i6U/mkkaduKaBhlAXv9k" crossorigin="anonymous">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/15.0.0/js/intlTelInput.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/15.0.0/js/utils.js"></script>
-
-    <script src="{{ asset('web/js/script.js') }}"></script>
-    <script type="text/javascript">
-        // Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(BindTel);
-    </script>
-    {{-- <!-- owl carousel -->
-    <script src="{{ asset('web/js/carouselowl/owl.carousel.js') }}"></script>
-    <script type="text/javascript" src="{{ asset('web/js/universal/custom.js') }}"></script> --}}
-
-
-    <!-- Middle Content Close-------->
-
-    <div class="container mt-50 footer-widget">
-        <div class="row">
-
-            <div class="row">
-                @foreach (footerMakesList()->chunk(10) as $chunk)
-                    <div class="col-md-2 col-xs-6">
-                        <div class="widget-title">Cars by Make</div>
-                        <ul>
-                            @foreach ($chunk as $make)
-                                <li><a href="{{url('listings?make='. $make->id)}}">{{ $make->name }}</a></li>
-                            @endforeach
-                        </ul>
-                    </div>
+    <section class="bwd-makes">
+        <div class="container">
+            <h2 class="bwd-makes-title">Browse cars by make</h2>
+            <ul class="bwd-makes-list">
+                @foreach (footerMakesList() as $make)
+                    <li>
+                        <a href="{{ url('listings?make=' . $make->id) }}">
+                            <img class="bwd-makes-logo" src="{{ asset('uploads/make/images/' . $make->logo) }}"
+                                alt="" loading="lazy" />
+                            <span class="bwd-makes-name">{{ strtoupper($make->name) }}</span>
+                            <span class="bwd-makes-count">{{ number_format($make->stocks_count) }}</span>
+                        </a>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
         </div>
-    </div>
+    </section>
 @endsection
 
 @push('page-scripts')
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const element = document.querySelector("#vechile-detail-page");
-            if (element) {
-                element.scrollIntoView({ behavior: "smooth" });
+        (function () {
+            var stage = document.getElementById('bwdStage');
+            if (!stage) {
+                return;
             }
-        });
+
+            var thumbs = [].slice.call(document.querySelectorAll('.bwd-thumb'));
+            var indexOut = document.getElementById('bwdIndex');
+            var current = 0;
+
+            function show(i) {
+                if (!thumbs.length) {
+                    return;
+                }
+                current = (i + thumbs.length) % thumbs.length;
+                stage.src = thumbs[current].querySelector('img').src;
+                thumbs.forEach(function (t, n) {
+                    t.classList.toggle('is-active', n === current);
+                    t.setAttribute('aria-selected', n === current ? 'true' : 'false');
+                });
+                if (indexOut) {
+                    indexOut.textContent = current + 1;
+                }
+            }
+
+            thumbs.forEach(function (t) {
+                t.addEventListener('click', function () {
+                    show(parseInt(t.getAttribute('data-index'), 10));
+                });
+            });
+
+            ['prev', 'next'].forEach(function (dir) {
+                var btn = document.querySelector('.bwd-arrow-' + dir);
+                if (btn) {
+                    btn.addEventListener('click', function () {
+                        show(current + (dir === 'next' ? 1 : -1));
+                    });
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+                    return;
+                }
+                if (e.key === 'ArrowLeft') { show(current - 1); }
+                if (e.key === 'ArrowRight') { show(current + 1); }
+            });
+        })();
+
+        function landOnDetails() {
+            var element = document.querySelector("#vechile-detail-page");
+            if (!element) {
+                return;
+            }
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            element.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+
+        if (document.readyState === 'complete') {
+            requestAnimationFrame(landOnDetails);
+        } else {
+            window.addEventListener('load', function () {
+                requestAnimationFrame(landOnDetails);
+            }, { once: true });
+        }
     </script>
 @endpush

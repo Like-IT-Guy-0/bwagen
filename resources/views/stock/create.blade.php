@@ -308,7 +308,7 @@
                             </div>
 
                             <div class="col-md-12">
-                                <label for="price" class="form-label">Price</label>
+                                <label for="price" class="form-label">Price (PKR)</label>
                                 <input type="text" id="price" name="price" class="form-control digit-only"
                                     placeholder="Enter Price" style="width: 100%;"
                                     value="@isset($data->price){{ $data->price }}@endisset" required>

@@ -19,6 +19,8 @@
 <link rel="stylesheet" media="screen" href='{{ asset('web/css/responsive-leyouts.css') }}' type="text/css" />
 <link href='{{ asset('web/js/mainmenu/bootstrap.min.css') }}' rel="stylesheet">
 <link href='{{ asset('web/js/mainmenu/menu.css') }}' rel="stylesheet">
+{{-- Select2 (header stock search panel) -- loaded before custom.css so brand overrides win --}}
+<link rel="stylesheet" href="{{ asset('assets/plugins/select2/dist/css/select2.min.css') }}">
 <link rel="stylesheet" media="screen" href='{{ asset('web/css/custom.css') }}' type="text/css" />
 <link href="{{ asset('web/css/jquery-ui.css') }}" rel="Stylesheet" type="text/css" />
 <link href="{{ asset('web/dark-tooltip/darktooltip.css') }}" rel="Stylesheet" type="text/css" />

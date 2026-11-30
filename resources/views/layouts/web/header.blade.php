@@ -1,11 +1,26 @@
 <header id="header">
-    <div class=" main-header">
+    <div class="main-header bw-hero--video">
+        <video class="bw-hero-video" autoplay muted loop playsinline preload="metadata"
+            aria-hidden="true" tabindex="-1"
+            poster="{{ asset('web/img/header.jpg') }}">
+            <source src="{{ asset('web/video/header-hero.mp4') }}" type="video/mp4">
+        </video>
+        {{-- Drop the clip before it downloads for narrow screens and reduced-motion visitors;
+             custom.css restores the static header.jpg layer in both cases. --}}
+        <script>
+            (function () {
+                var v = document.querySelector('.bw-hero-video');
+                if (v && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.innerWidth < 768)) {
+                    v.parentNode.removeChild(v);
+                }
+            })();
+        </script>
         <div id="topHeader">
             <div class="wrapper">
                 <div class="top_nav">
                     <div class="container">
                         <div class="text-left col-lg-8"><i class="fa fa-whatsapp top-ico"></i>Call/WhatsApp: <a
-                                href="tel:+44 7982 312743">+44 7982-312743</a> &nbsp;|&nbsp; <i class="fa fa-envelope-o top-ico"></i>Email: <a
+                                href="tel:+92 3408 376090">+92 3408-376090</a> &nbsp;|&nbsp; <i class="fa fa-envelope-o top-ico"></i>Email: <a
                                 href="mailto:ask@bwagen.com">ask@bwagen.com</a> </div>
                         {{-- <div class="text-right col-lg-4">Total Cars In Stock: 108 &nbsp; | &nbsp;Cars Added Today: 250 </div> --}}
                     </div>
@@ -80,114 +95,138 @@
 
             </div>
 
-            <form action="{{ url('listings') }}" method="get">
+            <form action="{{ url('listings') }}" method="get" class="bw-search-form">
                 <div class="col-md-12">
-                    <div class="row  home-form">
-                        <div class="col-md-4">
-                            <select name="make" id="MainContent_ddlMake" class="form-control-KI">
-                                <option selected="selected" value="">Make</option>
-                                @foreach (makesList() as $make)
-                                <option value="{{ $make->id }}" {{ isset($_GET['make']) && $_GET['make'] == $make->id ? 'selected' : '' }}>
-                                        {{ strtoupper($make->name) . ' (' . number_format($make->stocks_count) . ')' }}
-                                    </option>
-                                @endforeach
-                            </select>
+                    <div class="row home-form bw-search-panel">
+                        <div class="bw-sp-head">
+                            <div>
+                                <p class="bw-sp-kicker"><i class="fa fa-car" aria-hidden="true"></i> Stock search</p>
+                                <h3 class="bw-sp-title">Find your car</h3>
+                            </div>
+                            @if (count(request()->query()) > 0)
+                                <a class="bw-sp-reset" href="{{ url('/listings') }}">
+                                    <i class="fa fa-undo" aria-hidden="true"></i> Clear filters
+                                </a>
+                            @endif
                         </div>
 
-                        <div class="col-md-4">
-                            <select name="model" id="MainContent_ddlModel" class="form-control-KI">
-                                <option value="">Model</option>
-                                {{-- @isset($models) --}}
-                                @foreach (modelList() as $model)
-                                    <option value="{{ $model->id }}" {{ isset($_GET['model']) && $_GET['model'] == $model->id ? 'selected' : '' }}>
-                                        {{ strtoupper($model->name) . ' (' . number_format($model->stocks_count) . ')' }}
-                                    </option>
-                                @endforeach
-                                {{-- @endisset --}}
-                            </select>
+                        <div class="bw-sp-grid">
+                            <div class="bw-sp-field bw-sp-col-4">
+                                <label for="MainContent_ddlMake">Make</label>
+                                <select name="make" id="MainContent_ddlMake" class="form-control-KI">
+                                    <option selected="selected" value="">All makes</option>
+                                    @foreach (makesList() as $make)
+                                        <option value="{{ $make->id }}" {{ isset($_GET['make']) && $_GET['make'] == $make->id ? 'selected' : '' }}>{{ strtoupper($make->name) . ' (' . number_format($make->stocks_count) . ')' }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-4">
+                                <label for="MainContent_ddlModel">Model</label>
+                                <select name="model" id="MainContent_ddlModel" class="form-control-KI">
+                                    <option value="">All models</option>
+                                    @foreach (modelList() as $model)
+                                        <option value="{{ $model->id }}" {{ isset($_GET['model']) && $_GET['model'] == $model->id ? 'selected' : '' }}>{{ strtoupper($model->name) . ' (' . number_format($model->stocks_count) . ')' }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-2">
+                                <label for="MainContent_ddlYearFrom">Year from</label>
+                                <select name="yearfrom" id="MainContent_ddlYearFrom" class="form-control-KI">
+                                    <option value="">Any</option>
+                                    @php
+                                        for ($year = date('Y'); $year >= 1980; $year--) {
+                                            echo "<option value=\"$year\" " . (isset($_GET['yearfrom']) && $_GET['yearfrom'] == $year ? 'selected' : '') . ">$year</option>";
+                                        }
+                                    @endphp
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-2">
+                                <label for="MainContent_ddlYearTo">Year to</label>
+                                <select name="yearto" id="MainContent_ddlYearTo" class="form-control-KI">
+                                    <option value="">Any</option>
+                                    @php
+                                        for ($year = date('Y'); $year >= 1980; $year--) {
+                                            echo "<option value=\"$year\" " . (isset($_GET['yearto']) && $_GET['yearto'] == $year ? 'selected' : '') . ">$year</option>";
+                                        }
+                                    @endphp
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_ddlSteering">Steering</label>
+                                <select name="steering" id="MainContent_ddlSteering" class="form-control-KI">
+                                    <option value="">Any steering</option>
+                                    @foreach (fieldList('steering') as $str)
+                                        <option value="{{ $str->id }}" {{ isset($_GET['steering']) && $_GET['steering'] == $str->id ? 'selected' : '' }}>{{ strtoupper($str->value) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_ddlbody">Body style</label>
+                                <select name="body" id="MainContent_ddlbody" class="form-control-KI">
+                                    <option value="">All body styles</option>
+                                    @foreach (fieldList('body') as $str)
+                                        <option value="{{ $str->id }}" {{ isset($_GET['body']) && $_GET['body'] == $str->id ? 'selected' : '' }}>{{ strtoupper($str->value) }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_txtMinMileage">Min mileage (km)</label>
+                                <input name="min_mileage" type="text" inputmode="numeric" maxlength="5"
+                                    placeholder="No minimum"
+                                    value="{{ isset($_GET['min_mileage']) ? $_GET['min_mileage'] : '' }}"
+                                    id="MainContent_txtMinMileage" class="form-control-KI" />
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_txtMaxMileage">Max mileage (km)</label>
+                                <input name="max_mileage" type="text" inputmode="numeric" maxlength="5"
+                                    placeholder="No maximum"
+                                    value="{{ isset($_GET['max_mileage']) ? $_GET['max_mileage'] : '' }}"
+                                    id="MainContent_txtMaxMileage" class="form-control-KI" />
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_txtMinPrice">Min price ({{ config('global.amount_currency') }})</label>
+                                <input name="min_price" type="text" inputmode="numeric" maxlength="9"
+                                    placeholder="No minimum"
+                                    value="{{ isset($_GET['min_price']) ? $_GET['min_price'] : '' }}"
+                                    id="MainContent_txtMinPrice" class="form-control-KI" />
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-3">
+                                <label for="MainContent_txtMaxPrice">Max price ({{ config('global.amount_currency') }})</label>
+                                <input name="max_price" type="text" inputmode="numeric" maxlength="9"
+                                    placeholder="No maximum"
+                                    value="{{ isset($_GET['max_price']) ? $_GET['max_price'] : '' }}"
+                                    id="MainContent_txtMaxPrice" class="form-control-KI" />
+                            </div>
+
+                            <div class="bw-sp-field bw-sp-col-6">
+                                <label for="MainContent_txtKeywords">Keywords</label>
+                                <div class="bw-sp-iconwrap">
+                                    <i class="fa fa-keyboard-o" aria-hidden="true"></i>
+                                    <input name="keywords" type="text" maxlength="50"
+                                        placeholder="Ref ID, Chassis No., or Any Keywords"
+                                        value="{{ isset($_GET['keywords']) ? $_GET['keywords'] : '' }}"
+                                        id="MainContent_txtKeywords" class="form-control-KI" />
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="col-md-2">
-                            <select name="yearfrom" id="MainContent_ddlYearFrom" class="form-control-KI">
-                                <option value="">Year From</option>
-                                @php
-                                    for ($year = date('Y'); $year >= 1980; $year--) {
-                                        echo "<option value=\"$year\" " . (isset($_GET['yearfrom']) && $_GET['yearfrom'] == $year ? 'selected' : '') . ">$year</option>";
-                                    }
-                                @endphp
-                            </select>
-                        </div>
-
-                        <div class="col-md-2">
-                            <select name="yearto" id="MainContent_ddlYearTo" class="form-control-KI">
-                                <option value="">Year to</option>
-                                @php
-                                    for ($year = date('Y'); $year >= 1980; $year--) {
-                                        echo "<option value=\"$year\" " . (isset($_GET['yearto']) && $_GET['yearto'] == $year ? 'selected' : '') . ">$year</option>";
-                                    }
-                                @endphp
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <select name="steering" id="MainContent_ddlSteering" class="form-control-KI">
-                                <option value="">Steering</option>
-                                @foreach (fieldList('steering') as $str)
-                                    <option value="{{ $str->id }}" {{ isset($_GET['steering']) && $_GET['steering'] == $str->id ? 'selected' : '' }}>
-                                        {{ strtoupper($str->value) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <select name="body" id="MainContent_ddlbody" class="form-control-KI">
-                                <option value="">All Body Styles</option>
-                                @foreach (fieldList('body') as $str)
-                                    <option value="{{ $str->id }}" {{ isset($_GET['body']) && $_GET['body'] == $str->id ? 'selected' : '' }}>
-                                        {{ strtoupper($str->value) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-4">
-                            <input name="max_mileage" type="text"
-                                placeholder="Max Mileage" maxlength="5"
-                                value="{{ isset($_GET['max_mileage']) ? $_GET['max_mileage'] : '' }}"
-                                id="MainContent_txtSearch" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-4">
-                            <input name="min_mileage" type="text"
-                                placeholder="Min Mileage" maxlength="5"
-                                value="{{ isset($_GET['min_mileage']) ? $_GET['min_mileage'] : '' }}"
-                                id="MainContent_txtSearch" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-4">
-                            <input name="max_price" type="text"
-                                placeholder="Max Price" maxlength="5"
-                                value="{{ isset($_GET['max_price']) ? $_GET['max_price'] : '' }}"
-                                id="MainContent_txtSearch" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-4">
-                            <input name="min_price" type="text"
-                                placeholder="Min Price" maxlength="5"
-                                value="{{ isset($_GET['min_price']) ? $_GET['min_price'] : '' }}"
-                                id="MainContent_txtSearch" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-8">
-                            <input name="keywords" type="text"
-                                placeholder="Ref ID, Chassis No., or Any Keywords" maxlength="50"
-                                value="{{ isset($_GET['keywords']) ? $_GET['keywords'] : '' }}"
-                                id="MainContent_txtSearch" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-12">
-                            <button id="MainContent_lbSearch" class=" KI-btn" type="submit"><i class="fa fa-search" aria-hidden="true"></i> Search</button>
+                        <div class="bw-sp-foot">
+                            <p class="bw-sp-note">
+                                <i class="fa fa-question-circle-o" aria-hidden="true"></i>
+                                Filters combine — leave a field on “All” or “Any” to widen the search.
+                            </p>
+                            <button id="MainContent_lbSearch" class="KI-btn bw-sp-btn" type="submit">
+                                <i class="fa fa-search" aria-hidden="true"></i> Search cars
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -195,3 +234,32 @@
         </div>
     </div>
 </header>
+
+@push('page-scripts')
+    <script type="text/javascript">
+        (function () {
+            var jq = window.BWJQ;
+
+            if (!jq || !jq.fn || !jq.fn.select2) {
+                return;
+            }
+
+            jq(function () {
+                jq('.bw-search-panel select.form-control-KI').each(function () {
+                    var sel = jq(this);
+
+                    if (sel.hasClass('select2-hidden-accessible')) {
+                        return;
+                    }
+
+                    sel.select2({
+                        width: '100%',
+                        containerCssClass: 'bw-sp-select2',
+                        dropdownCssClass: 'bw-sp-select2-drop',
+                        minimumResultsForSearch: sel.children('option').length > 8 ? 8 : Infinity
+                    });
+                });
+            });
+        })();
+    </script>
+@endpush

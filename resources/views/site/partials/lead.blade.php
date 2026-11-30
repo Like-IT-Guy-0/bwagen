@@ -1,120 +1,152 @@
-<head>
-    <style>
-        .iti{
-            width: 100% !important;
-        }
-        .error {
-            color: #e1ee07 !important;
-            font-weight: 600 !important;
-        }
-    </style>
-</head>
-<div id="divDetails" class="row">
-    <div class="col-md-12">
-        <div id="MainContent_valSummary" class="failureNotification" style="display:none;">
-        </div>
+<section id="divDetails" class="bwq-section" aria-labelledby="quote-title">
+    <div class="bwq-card">
+        <header class="bwq-header">
+            <span class="bwq-icon" aria-hidden="true"><i class="fa fa-file-text-o"></i></span>
+            <div class="bwq-heading">
+                <span class="bwq-eyebrow">Vehicle enquiry</span>
+                <h2 id="quote-title">Get a quote now</h2>
+                <p>Share your delivery details and our team will prepare a quotation for this vehicle.</p>
+            </div>
+            <span class="bwq-badge"><i class="fa fa-shield" aria-hidden="true"></i> No obligation</span>
+        </header>
 
-        <form id="requestForm">
+        <form id="requestForm" class="bwq-form" novalidate>
             @csrf
-            <div id="MainContent_upUpdatePanel1">
-                <div class="quote-box">
-                    <div class="heading-quotebox center-text"
-                        style="line-height: 35px !important; margin-bottom: 30px !important; font-style: normal !important;">
-                        Get A Quote Now
-                    </div>
-
-                    <div class="col-md-12 ">
-                        <div class="col-md-3">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input name="name" type="text" placeholder="Name" maxlength="40" id="name"
-                                class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-3">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input name="email" type="email" placeholder="Email" maxlength="40" id="email"
-                                class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input id="phone" type="tel" name="phone" maxlength="16" class="form-control-KI"
-                                placeholder="Phone" />
-                        </div>
-
-                        <div class="col-md-9">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <select name="destination_country" id="destination_country" class="form-control-KI">
-                                <option selected="selected" value="">Destination Country</option>
-                                @foreach (config('global.countries') as $key => $country)
-                                    <option value="{{ $country }}">{{ $country }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="col-md-3">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input name="destination_port" type="text" placeholder="Destination Port" maxlength="50"
-                                id="destination_port" class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-9">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input name="address" type="text" placeholder="Address" maxlength="500" id="address"
-                                class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-3">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <input name="city" type="text" placeholder="City" maxlength="30" id="city"
-                                class="form-control-KI" />
-                        </div>
-
-                        <div class="col-md-12">
-                            <span class="text-warning" style="font-weight: bolder;color: yellow;">*</span>
-                            <textarea name="comments" rows="2" cols="20" id="comments" maxlength="500" class="form-control-KI"
-                                placeholder="Enter your comments here..."></textarea>
-                        </div>
-
-                        <div class="col-md-12" style="position: relative; display: inline-block;">
-                            {!! NoCaptcha::renderJs() !!}
-                            {!! NoCaptcha::display() !!}
-                        </div>
-
-                        <div class="col-md-12 center-text">
-                            <button type="submit" class="KI-btn" style="background-color: #e31e25 !important;">Get A
-                                Free
-                                Quote</button>
-                        </div>
-                    </div>
+            <div class="bwq-grid">
+                <div class="bwq-field bwq-field--third">
+                    <label for="quote-name">Full name<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-name" name="name" type="text" autocomplete="name" maxlength="50" placeholder="Your full name" class="form-control-KI" required>
                 </div>
+
+                <div class="bwq-field bwq-field--third">
+                    <label for="quote-email">Email address<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="50" placeholder="you@example.com" class="form-control-KI" required>
+                </div>
+
+                <div class="bwq-field bwq-field--third bwq-phone">
+                    <label for="quote-phone">Phone number<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="Your phone number" class="form-control-KI" required>
+                </div>
+
+                <div class="bwq-field bwq-field--wide">
+                    <label id="destination-country-label" for="destination_country">Destination country<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <select id="destination_country" name="destination_country" class="form-control-KI" required>
+                        <option value="">Select a country</option>
+                        @foreach (config('global.countries') as $country)
+                            <option value="{{ $country }}">{{ $country }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="bwq-field bwq-field--third">
+                    <label for="quote-port">Destination port<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-port" name="destination_port" type="text" maxlength="50" placeholder="Port or terminal" class="form-control-KI" required>
+                </div>
+
+                <div class="bwq-field bwq-field--wide">
+                    <label for="quote-address">Delivery address<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-address" name="address" type="text" autocomplete="street-address" maxlength="255" placeholder="Street address and building details" class="form-control-KI" required>
+                </div>
+
+                <div class="bwq-field bwq-field--third">
+                    <label for="quote-city">City<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <input id="quote-city" name="city" type="text" autocomplete="address-level2" maxlength="30" placeholder="City" class="form-control-KI" required>
+                </div>
+
+                <div class="bwq-field bwq-field--full">
+                    <label for="quote-comments">Additional comments<span class="bwq-required" aria-hidden="true">*</span></label>
+                    <textarea id="quote-comments" name="comments" rows="5" maxlength="500" placeholder="Tell us about your preferred schedule, vehicle condition, or any questions." class="form-control-KI" required></textarea>
+                </div>
+            </div>
+
+            <div class="bwq-captcha">
+                {!! NoCaptcha::renderJs() !!}
+                {!! NoCaptcha::display() !!}
+            </div>
+
+            <div class="bwq-form-footer">
+                <div class="bwq-form-meta">
+                    <p class="bwq-required-note"><span aria-hidden="true">*</span> All fields are required.</p>
+                    <p id="quote-form-status" class="bwq-form-status" role="status" aria-live="polite"></p>
+                </div>
+                <button class="KI-btn bwq-submit" type="submit">
+                    <i class="fa fa-paper-plane" aria-hidden="true"></i>
+                    <span>Get a free quote</span>
+                </button>
             </div>
         </form>
-
-        <div id="MainContent_UpdateProgress1" style="display:none;">
-            <div class="ajaxmodal">
-                <div class="ajaxcenter">
-                    <img alt="loader" src="{{ asset('web/images/loading.gif') }}" />
-                </div>
-            </div>
-        </div>
     </div>
-</div>
-
+</section>
 
 @push('page-scripts')
     <script>
         $(document).ready(function () {
-            const input = document.querySelector("#phone");
+            const form = document.getElementById('requestForm');
+            if (!form) {
+                return;
+            }
 
-            const iti = window.intlTelInput(input, {
-                initialCountry: "us", // Set the default country
-                separateDialCode: true, // Show dial code separately
-                utilsScript: "{{ asset('assets/plugins/intl-tel-input/js/utils.js') }}" // Load utility functions
+            const jq = window.BWJQ;
+            const phoneInput = document.getElementById('quote-phone');
+            const submitButton = form.querySelector('button[type="submit"]');
+            const statusMessage = document.getElementById('quote-form-status');
+            const iti = window.intlTelInput(phoneInput, {
+                initialCountry: 'us',
+                separateDialCode: true,
+                utilsScript: "{{ asset('assets/plugins/intl-tel-input/js/utils.js') }}"
             });
 
-            // Initialize jQuery Validation
-            $("#requestForm").validate({
+            if (jq && jq.fn && jq.fn.select2) {
+                const countrySelect = jq('#destination_country');
+
+                if (!countrySelect.hasClass('select2-hidden-accessible')) {
+                    countrySelect.select2({
+                        width: '100%',
+                        containerCssClass: 'bwq-select2',
+                        dropdownCssClass: 'bwq-select2-drop',
+                        minimumResultsForSearch: 8
+                    });
+
+                    const instance = countrySelect.data('select2');
+                    const label = document.getElementById('destination-country-label');
+                    const renderedId = instance.$selection.find('.select2-selection__rendered').attr('id');
+
+                    if (label && renderedId) {
+                        instance.$selection.attr('aria-labelledby', label.id + ' ' + renderedId);
+                    }
+                    instance.$selection.attr('aria-required', 'true');
+                }
+            }
+
+            function phoneDigits(value) {
+                return value.replace(/\D/g, '');
+            }
+
+            function resetCaptcha() {
+                if (window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+                    window.grecaptcha.reset();
+                }
+            }
+
+            function firstErrorMessage(errors) {
+                const firstKey = errors && Object.keys(errors)[0];
+                return firstKey && errors[firstKey][0] ? errors[firstKey][0] : 'Please check your details and try again.';
+            }
+
+            $.validator.addMethod('validPhone', function (value) {
+                const fullNumber = iti.getNumber() || value;
+                return phoneDigits(fullNumber).length >= 6 && iti.isValidNumber();
+            }, 'Please enter a valid phone number.');
+
+            function finishSubmission(message) {
+                $('#processing-spinner').hide();
+                submitButton.disabled = false;
+                submitButton.removeAttribute('aria-busy');
+                statusMessage.textContent = message || '';
+            }
+
+            $(form).validate({
+                ignore: ':hidden:not(#destination_country)',
                 rules: {
                     name: {
                         required: true,
@@ -127,19 +159,18 @@
                     },
                     phone: {
                         required: true,
-                        digits: true,
-                        maxlength: 25
+                        validPhone: true
                     },
                     destination_country: {
                         required: true
                     },
                     destination_port: {
                         required: true,
-                        maxlength: 60
+                        maxlength: 50
                     },
                     address: {
                         required: true,
-                        maxlength: 500
+                        maxlength: 255
                     },
                     city: {
                         required: true,
@@ -152,91 +183,136 @@
                 },
                 messages: {
                     name: {
-                        required: "Please enter your name",
-                        maxlength: "Name cannot exceed 50 characters"
+                        required: 'Please enter your name.',
+                        maxlength: 'Name cannot exceed 50 characters.'
                     },
                     email: {
-                        required: "Please enter your email",
-                        email: "Please enter a valid email address",
-                        maxlength: "Email cannot exceed 50 characters"
+                        required: 'Please enter your email address.',
+                        email: 'Please enter a valid email address.',
+                        maxlength: 'Email cannot exceed 50 characters.'
                     },
                     phone: {
-                        required: "Please enter your phone number",
-                        digits: "Please enter only numbers",
-                        maxlength: "Phone number cannot exceed 25 digits"
+                        required: 'Please enter your phone number.',
+                        validPhone: 'Please enter a valid phone number.'
                     },
                     destination_country: {
-                        required: "Please select a destination country"
+                        required: 'Please select a destination country.'
                     },
                     destination_port: {
-                        required: "Please enter the destination port",
-                        maxlength: "Destination port cannot exceed 60 characters"
+                        required: 'Please enter the destination port.',
+                        maxlength: 'Destination port cannot exceed 50 characters.'
                     },
                     address: {
-                        required: "Please enter your address",
-                        maxlength: "Address cannot exceed 500 characters"
+                        required: 'Please enter your delivery address.',
+                        maxlength: 'Address cannot exceed 255 characters.'
                     },
                     city: {
-                        required: "Please enter your city",
-                        maxlength: "City cannot exceed 30 characters"
+                        required: 'Please enter your city.',
+                        maxlength: 'City cannot exceed 30 characters.'
                     },
                     comments: {
-                        required: "Please enter your comments",
-                        maxlength: "Comments cannot exceed 500 characters"
+                        required: 'Please add your comments or questions.',
+                        maxlength: 'Comments cannot exceed 500 characters.'
                     }
                 },
-                errorElement: "div",
+                errorElement: 'div',
+                errorClass: 'bwq-error',
                 errorPlacement: function (error, element) {
-                    error.addClass("text-warning");
-                    error.insertAfter(element);
-                },
-                highlight: function (element, errorClass, validClass) {
-                    $(element).addClass("is-invalid").removeClass("is-valid");
-                },
-                unhighlight: function (element, errorClass, validClass) {
-                    $(element).removeClass("is-invalid").addClass("is-valid");
-                },
-                submitHandler: function (form) {
-                    const fullNumber = $(".iti__selected-dial-code").html() + $("#phone").val(); // Get the full number including country code
-                    $("#phone").val(fullNumber);
+                    const input = jq(element);
+                    const field = input.closest('.bwq-field');
+                    const isSelect2 = input.hasClass('select2-hidden-accessible');
+                    const target = isSelect2 ? input.next('.select2-container') : input;
+                    const describedTarget = isSelect2 ? target.find('.select2-selection--single') : input;
+                    const errorId = input.attr('name') + '-error';
+                    const describedBy = describedTarget.attr('aria-describedby');
 
-                    // Prevent default behavior and show the spinner
+                    error.attr('id', errorId).insertAfter(target);
+                    input.attr('aria-invalid', 'true');
+                    describedTarget.attr('aria-invalid', 'true');
+                    describedTarget.attr('aria-describedby', describedBy ? describedBy + ' ' + errorId : errorId);
+                },
+                success: function (label, element) {
+                    const input = jq(element);
+                    const isSelect2 = input.hasClass('select2-hidden-accessible');
+                    const target = isSelect2 ? input.next('.select2-container') : input;
+                    const describedTarget = isSelect2 ? target.find('.select2-selection--single') : input;
+                    const errorId = label.attr('id');
+                    const describedBy = (describedTarget.attr('aria-describedby') || '')
+                        .split(' ')
+                        .filter(function (id) { return id && id !== errorId; })
+                        .join(' ');
+
+                    input.removeAttr('aria-invalid');
+                    describedTarget.removeAttr('aria-invalid');
+                    if (describedBy) {
+                        describedTarget.attr('aria-describedby', describedBy);
+                    } else {
+                        describedTarget.removeAttr('aria-describedby');
+                    }
+                    label.remove();
+                },
+                highlight: function (element) {
+                    const input = jq(element);
+                    input.addClass('is-invalid');
+                    if (input.hasClass('select2-hidden-accessible')) {
+                        input.next('.select2-container').find('.select2-selection--single').addClass('is-invalid');
+                    }
+                },
+                unhighlight: function (element) {
+                    const input = jq(element);
+                    input.removeClass('is-invalid');
+                    if (input.hasClass('select2-hidden-accessible')) {
+                        input.next('.select2-container').find('.select2-selection--single').removeClass('is-invalid');
+                    }
+                },
+                submitHandler: function () {
+                    const dialCode = form.querySelector('.iti__selected-dial-code')?.textContent.trim() || '';
+                    const rawPhone = phoneInput.value.trim();
+                    const nationalNumber = phoneDigits(rawPhone);
+                    const fullNumber = iti.getNumber() || (dialCode + nationalNumber);
+                    const formData = new FormData(form);
+                    formData.set('phone', fullNumber);
+
+                    submitButton.disabled = true;
+                    submitButton.setAttribute('aria-busy', 'true');
+                    statusMessage.textContent = 'Sending your quote request…';
                     $('#processing-spinner').show();
 
-                    var form_id = "requestForm";
-                    var form_data = new FormData(document.getElementById(form_id)); // Serialize form data
-                    form_data.append("id", $("#id").val());
+                    axios.post('{{ url('quote_requests') }}', formData)
+                        .then(function (response) {
+                            const result = response.data;
+                            $('#processing-spinner').hide();
 
-                    axios.post(
-                        "{{ url('quote_requests') }}",
-                        form_data
-                    )
-                    .then(function (response) {
-                        const obj = response.data;
-                        $('#processing-spinner').hide(); // Hide spinner on success
-                        if (obj.success) {
-                            successSweetAlert(obj.message);
-                            $("#id").val(obj.data.id);
-                            setTimeout(function () {
-                                window.location.href = "{{ url('thankyou') }}";
-                            }, 1000);
-                        } else {
-                            if (obj.errors && obj.errors['g-recaptcha-response']) {
-                                WrongSweetAlert("Verification failed. Check the checkbox again.")
-                            } else {
-                                somethingWentWrongSweetAlert(obj.message);
+                            if (result.success) {
+                                statusMessage.textContent = 'Request sent. Taking you to the confirmation page…';
+                                successSweetAlert(result.message);
+                                resetCaptcha();
+                                setTimeout(function () {
+                                    window.location.href = '{{ url('thankyou') }}';
+                                }, 1000);
+                                return;
                             }
-                        }
-                    })
-                    .catch(function (error) {
-                        $('#processing-spinner').hide(); // Hide spinner on error
-                        console.log(error);
-                        if (error.response.data.errors && error.response.data.errors['g-recaptcha-response']) {
-                            WrongSweetAlert("Verification failed. Check the checkbox again.")
-                        } else {
-                            somethingWentWrongSweetAlert(JSON.stringify(error.response.data.errors));
-                        }
-                    });
+
+                            finishSubmission('Please review your details and try again.');
+                            resetCaptcha();
+                            if (result.errors && result.errors['g-recaptcha-response']) {
+                                WrongSweetAlert('Verification failed. Please complete the CAPTCHA again.');
+                            } else {
+                                somethingWentWrongSweetAlert(result.message || 'Please try again.');
+                            }
+                        })
+                        .catch(function (error) {
+                            const errors = error.response && error.response.data && error.response.data.errors;
+                            finishSubmission('Please review your details and try again.');
+                            resetCaptcha();
+
+                            if (errors && errors['g-recaptcha-response']) {
+                                WrongSweetAlert('Verification failed. Please complete the CAPTCHA again.');
+                                return;
+                            }
+
+                            somethingWentWrongSweetAlert(firstErrorMessage(errors));
+                        });
                 }
             });
         });

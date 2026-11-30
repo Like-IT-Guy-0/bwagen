@@ -25,7 +25,7 @@ return [
         "Public"=> "Public",
     ],
 
-    "amount_currency" => "$",
+    "amount_currency" => "PKR",
 
     "category" => [
         ""=>"Select",

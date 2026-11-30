@@ -150,10 +150,8 @@
                     </p>
 
                     <p>
-                        <i class="fa fa-phone" aria-hidden="true"></i><a href="https://wa.me/81345793390?text=">+ 81
-                            345793390</a>, <a href="tel:+1 6146965519">+1 614-696-5519</a>, <a
-                            href="tel:+81 7089680865">+81
-                            70-8968-0865</a><br>
+                        <i class="fa fa-whatsapp" aria-hidden="true"></i><a href="https://wa.me/923408376090">+92
+                            3408-376090</a><br>
 
                     </p>
 
@@ -166,7 +164,7 @@
 
                     <div class="socialmmedia-main-footer"><a href="#" class="instagram"><i
                                 class="fa fa-instagram"></i></a><a href="#" class="facebook"><i
-                                class="fa fa-facebook"></i></a><a href="#" class="whatsapp"><i
+                                class="fa fa-facebook"></i></a><a href="https://wa.me/923408376090" class="whatsapp"><i
                                 class="fa fa-whatsapp"></i></a><a href="#" class="linkedin"><i
                                 class="fa fa-linkedin"></i></a>
                         <a href="#" class="youtube"><i class="fa fa-youtube"></i></a>
@@ -245,7 +243,7 @@
                 <div class="socialmmedia-main-footer" style="float: right">
                     <a href="#" class="instagram"><i class="fa fa-instagram"></i></a>
                     <a href="#" class="facebook"><i class="fa fa-facebook"></i></a>
-                    <a href="https://wa.me/447982312743" class="whatsapp"><i class="fa fa-whatsapp"></i></a>
+                    <a href="https://wa.me/923408376090" class="whatsapp"><i class="fa fa-whatsapp"></i></a>
                     <a href="#" class="linkedin"><i class="fa fa-linkedin"></i></a>
                     <a href="#" class="youtube"><i class="fa fa-youtube"></i></a>
                 </div>

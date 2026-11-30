@@ -47,7 +47,7 @@ function makesList() {
 }
 
 function footerMakesList() {
-    return Make::select('id', 'name')
+    return Make::select('id', 'name', 'logo')
         ->withCount('stocks')
         ->where('status', 1)->orderBy('name', 'asc')
         ->get();

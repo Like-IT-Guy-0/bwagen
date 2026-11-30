@@ -787,7 +787,7 @@
                             <div class="faq-help-ico"><i class="fa fa-headphones" aria-hidden="true"></i></div>
                             <h3>Still stuck?</h3>
                             <p>Our consultants reply in under 24 hours, in six languages.</p>
-                            <a class="KI-btn" href="https://wa.me/447982312743"><i class="fa fa-whatsapp"
+                            <a class="KI-btn" href="https://wa.me/923408376090"><i class="fa fa-whatsapp"
                                     aria-hidden="true"></i> WhatsApp us</a>
                             <a class="faq-help-mail" href="mailto:ask@bwagen.com"><i class="fa fa-envelope-o"
                                     aria-hidden="true"></i> ask@bwagen.com</a>
@@ -990,7 +990,7 @@
                                     <div><strong>Email</strong><a href="mailto:ask@bwagen.com">ask@bwagen.com</a></div>
                                 </li>
                                 <li><i class="fa fa-whatsapp" aria-hidden="true"></i>
-                                    <div><strong>Call / WhatsApp</strong><a href="tel:+447982312743">+44 7982-312743</a>
+                                    <div><strong>Call / WhatsApp</strong><a href="tel:+923408376090">+92 3408-376090</a>
                                     </div>
                                 </li>
                                 <li><i class="fa fa-clock-o" aria-hidden="true"></i>
@@ -1004,7 +1004,7 @@
 
                     <div class="col-md-8">
                         <div class="faq-form-card">
-                            <form id="requestForm">
+                            <form id="requestForm" novalidate>
                                 @csrf
                                 <div class="row">
                                     <div class="col-md-6">
@@ -1021,7 +1021,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <label class="faq-label" for="phone">Phone *</label>
-                                        <input id="phone" type="tel" name="phone" placeholder="Enter your contact number"
+                                        <input id="phone" type="tel" name="phone" maxlength="25" placeholder="Enter your contact number"
                                             class="form-control-KI" style="padding-left: 67px !important;">
                                         <b></b>
                                     </div>
@@ -1063,7 +1063,7 @@
                                     </div>
                                     <div class="col-md-12">
                                         <label class="faq-label" for="faqMessage">Message *</label>
-                                        <textarea id="faqMessage" name="message" rows="3"
+                                        <textarea id="faqMessage" name="message" rows="3" maxlength="500"
                                             placeholder="Tell us what you need help with…"
                                             class="form-control-KI"></textarea>
                                         <b></b>
@@ -1230,126 +1230,141 @@
     }
 
     $(document).ready(function () {
-        document.querySelector("form").addEventListener("submit", function (e) {
-            setTimeout(() => {
-                grecaptcha.reset();
-            }, 500); // Reset after 500ms to avoid shifting
-        });
-        const input = document.querySelector("#phone");
+        const form = document.getElementById('requestForm');
+        const submitButton = form.querySelector('input[type="submit"]');
+        const input = document.querySelector('#phone');
 
         const iti = window.intlTelInput(input, {
-            initialCountry: "us", // Set the default country
-            separateDialCode: true, // Show dial code separately
-            utilsScript: "{{ asset('assets/plugins/intl-tel-input/js/utils.js') }}" // Load utility functions
+            initialCountry: 'us',
+            separateDialCode: true,
+            utilsScript: "{{ asset('assets/plugins/intl-tel-input/js/utils.js') }}"
         });
 
-        // Add validation rules
-        $("#requestForm").validate({
+        function resetCaptcha() {
+            if (window.grecaptcha && typeof window.grecaptcha.reset === 'function') {
+                window.grecaptcha.reset();
+            }
+        }
+
+        function firstErrorMessage(errors) {
+            const firstKey = errors && Object.keys(errors)[0];
+            return firstKey && errors[firstKey][0] ? errors[firstKey][0] : 'Please check your details and try again.';
+        }
+
+        function phoneDigits(value) {
+            return value.replace(/\D/g, '');
+        }
+
+        function finishSubmission() {
+            $('#processing-spinner').hide();
+            submitButton.disabled = false;
+            submitButton.removeAttribute('aria-busy');
+        }
+
+        $.validator.addMethod('validPhone', function (value) {
+            const fullNumber = iti.getNumber() || value;
+            return phoneDigits(fullNumber).length >= 6 && iti.isValidNumber();
+        }, 'Please enter a valid phone number.');
+
+        $(form).validate({
             rules: {
                 name: {
                     required: true,
-                    maxlength: 50
+                    maxlength: 40
                 },
                 email: {
                     required: true,
-                    email: true
+                    email: true,
+                    maxlength: 40
                 },
                 phone: {
                     required: true,
-                    digits: true,
-                    maxlength: 25
+                    validPhone: true
                 },
                 make: {
-                    required: false,
                     maxlength: 70
                 },
                 model: {
-                    required: false,
                     maxlength: 70
                 },
                 package: {
-                    required: false,
                     maxlength: 70
                 },
                 message: {
-                    required: true
+                    required: true,
+                    maxlength: 500
                 }
             },
             messages: {
                 name: {
-                    required: "Please enter your name",
-                    maxlength: "Name cannot exceed 50 characters"
+                    required: 'Please enter your name',
+                    maxlength: 'Name cannot exceed 40 characters'
                 },
                 email: {
-                    required: "Please enter your email",
-                    email: "Please enter a valid email address"
+                    required: 'Please enter your email',
+                    email: 'Please enter a valid email address',
+                    maxlength: 'Email cannot exceed 40 characters'
                 },
                 phone: {
-                    required: "Please enter your phone number",
-                    digits: "Only digits are allowed",
-                    maxlength: "Phone number cannot exceed 25 digits"
-                },
-                make: {
-                    required: "Please select a make"
-                },
-                model: {
-                    required: "Please select a model"
-                },
-                package: {
-                    required: "Please select a package"
+                    required: 'Please enter your phone number',
+                    validPhone: 'Please enter a valid phone number'
                 },
                 message: {
-                    required: "Please enter your message"
+                    required: 'Please enter your message',
+                    maxlength: 'Message cannot exceed 500 characters'
                 }
             },
             errorPlacement: function (error, element) {
-                $(element).css("border", "2px solid #e31e25");
-                errorSlot(element).addClass("field-error").html(error);
-                document.querySelector("#phone").style.setProperty("padding-left", "67px", "important");
+                $(element).css('border', '2px solid #e31e25');
+                errorSlot(element).addClass('field-error').html(error);
+                document.querySelector('#phone').style.setProperty('padding-left', '67px', 'important');
             },
             success: function (label, element) {
-                $(element).css("border", "");
-                errorSlot(element).removeClass("field-error").empty();
+                $(element).css('border', '');
+                errorSlot(element).removeClass('field-error').empty();
             },
-            submitHandler: function (form) {
-                const fullNumber = $(".iti__selected-dial-code").html() + $("#phone").val(); // Get the full number including country code
-                $("#phone").val(fullNumber);
+            submitHandler: function () {
+                const formData = new FormData(form);
+                formData.set('phone', iti.getNumber());
+
+                submitButton.disabled = true;
+                submitButton.setAttribute('aria-busy', 'true');
                 $('#processing-spinner').show();
 
-                var form_id = "requestForm";
-                var form_data = new FormData(document.getElementById(form_id)); // Serialize form data
-                form_data.append("id", $("#id").val());
+                axios.post('{{ url('submit_requests') }}', formData)
+                    .then(function (response) {
+                        const result = response.data;
+                        $('#processing-spinner').hide();
 
-                axios.post(
-                    "{{ url('submit_requests') }}",
-                    form_data
-                )
-                .then(function (response) {
-                    const obj = response.data;
-                    $('#processing-spinner').hide(); // Hide spinner on success
-                    if (obj.success) {
-                        successSweetAlert(obj.message);
-                        $("#id").val(obj.data.id);
-                        setTimeout(function () {
-                            window.location.href = "{{ url('thankyou') }}";
-                        }, 1000);
-                    } else {
-                        if (obj.errors && obj.errors['g-recaptcha-response']) {
-                            WrongSweetAlert("Verification failed. Check the checkbox again.")
-                        } else {
-                            somethingWentWrongSweetAlert(obj.message);
+                        if (result.success) {
+                            successSweetAlert(result.message);
+                            resetCaptcha();
+                            setTimeout(function () {
+                                window.location.href = '{{ url('thankyou') }}';
+                            }, 1000);
+                            return;
                         }
-                    }
-                })
-                .catch(function (error) {
-                    $('#processing-spinner').hide(); // Hide spinner on error
-                    console.log(error);
-                    if (error.response.data.errors && error.response.data.errors['g-recaptcha-response']) {
-                        WrongSweetAlert("Verification failed. Check the checkbox again.")
-                    } else {
-                        somethingWentWrongSweetAlert(JSON.stringify(error.response.data.errors));
-                    }
-                });
+
+                        finishSubmission();
+                        resetCaptcha();
+                        if (result.errors && result.errors['g-recaptcha-response']) {
+                            WrongSweetAlert('Verification failed. Please complete the CAPTCHA again.');
+                        } else {
+                            somethingWentWrongSweetAlert(result.message || 'Please try again.');
+                        }
+                    })
+                    .catch(function (error) {
+                        const errors = error.response && error.response.data && error.response.data.errors;
+                        finishSubmission();
+                        resetCaptcha();
+
+                        if (errors && errors['g-recaptcha-response']) {
+                            WrongSweetAlert('Verification failed. Please complete the CAPTCHA again.');
+                            return;
+                        }
+
+                        somethingWentWrongSweetAlert(firstErrorMessage(errors));
+                    });
             }
         });
     });
