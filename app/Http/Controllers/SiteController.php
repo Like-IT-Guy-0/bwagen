@@ -390,12 +390,22 @@ class SiteController extends Controller
             $stocks = $stocks->where('mileage', '>=', $request->min_mileage);
         }
 
-        if (isset($request->min_price) && isset($request->max_price)) {
-            $stocks = $stocks->whereBetween('price', [$request->min_price, $request->max_price]);
-        } elseif (isset($request->max_price)) {
-            $stocks = $stocks->where('price', '<=', $request->max_price);
-        } elseif (isset($request->min_price)) {
-            $stocks = $stocks->where('price', '>=', $request->min_price);
+        // Price filters come from the UI in USD; the stock table stores prices in
+        // the configured base currency, so convert before comparing.
+        $minPriceUsd = $request->filled('min_price') ? (float) $request->min_price : null;
+        $maxPriceUsd = $request->filled('max_price') ? (float) $request->max_price : null;
+        if ($minPriceUsd !== null || $maxPriceUsd !== null) {
+            $usdRate = getUsdExchangeRate();
+            $minPriceBase = $minPriceUsd !== null ? $minPriceUsd * $usdRate : null;
+            $maxPriceBase = $maxPriceUsd !== null ? $maxPriceUsd * $usdRate : null;
+
+            if ($minPriceBase !== null && $maxPriceBase !== null) {
+                $stocks = $stocks->whereBetween('price', [$minPriceBase, $maxPriceBase]);
+            } elseif ($maxPriceBase !== null) {
+                $stocks = $stocks->where('price', '<=', $maxPriceBase);
+            } else {
+                $stocks = $stocks->where('price', '>=', $minPriceBase);
+            }
         }
 
         if (isset($request->keywords) && $request->keywords) {

@@ -971,6 +971,7 @@
                     <p class="bwa-eyebrow"><i class="fa fa-key" aria-hidden="true"></i> Your next car starts here</p>
                     <h2 id="about-cta-title">Ready to find the right vehicle?</h2>
                     <p>Explore our current inventory or tell us what you are looking for. Our team will help you take the next step with confidence.</p>
+                    <p class="bwa-cta-note"><i class="fa fa-magic" aria-hidden="true"></i> <strong>NEW:</strong> Try our AI-powered import cost estimator — get instant landed cost breakdowns and vehicle recommendations tailored to your budget and destination.</p>
                 </div>
                 <div class="bwa-cta-actions">
                     <a class="bwa-btn" href="{{ url('/listings') }}"><i class="fa fa-search" aria-hidden="true"></i> View all cars</a>

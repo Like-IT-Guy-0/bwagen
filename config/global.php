@@ -26,6 +26,7 @@ return [
     ],
 
     "amount_currency" => "PKR",
+    "usd_exchange_rate" => (float) env('PKR_PER_USD', 278.0),
 
     "category" => [
         ""=>"Select",

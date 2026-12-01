@@ -454,6 +454,9 @@
         $refId = strtoupper(substr($data->id, 0, 6));
         // 6 of the 86 stocks have no engine displacement; those cells must not render.
         $engine = trim((string) $data->engine_stock);
+        $baseCurrency = strtoupper((string) config('global.amount_currency', 'USD'));
+        $usdRate = getUsdExchangeRate();
+        $usdPrice = convertPriceToUsd($data->price);
         $stripCells = array_values(array_filter([
             ['Mileage', number_format($data->mileage) . ' km'],
             $engine !== '' ? ['Engine', $engine . ' cc'] : null,
@@ -535,18 +538,32 @@
                 <div class="bwd-price">
                     <span class="bwd-price-label">Current price</span>
                     <strong class="bwd-price-value">
-                        {{ config('global.amount_currency') }} {{ number_format($data->price) }}
+                        USD {{ number_format($usdPrice) }}
                     </strong>
                     <span class="bwd-price-term">FOB</span>
+                    @if ($baseCurrency !== 'USD')
+                        <p class="bwd-price-note" style="margin-top:6px;margin-bottom:4px;font-weight:600;color:#14283a;">
+                            {{ $baseCurrency }} {{ number_format($data->price) }}
+                            <span style="font-weight:400;color:#5d7287;">(1 USD &approx; {{ number_format($usdRate, 2) }} {{ $baseCurrency }})</span>
+                        </p>
+                    @endif
                     <p class="bwd-price-note">
                         FOB is the price of this car at the Japanese port. Ocean freight, insurance and
-                        your country's customs duty are quoted separately — ask us for a landed cost.
+                        your country's customs duty are quoted separately — calculate your landed cost below.
                     </p>
                 </div>
 
                 <div class="bwd-actions">
                     <a class="bwd-cta KI-btn" href="#divDetails">
                         <i class="fa fa-envelope-o" aria-hidden="true"></i> Get a price quote
+                    </a>
+                    <a class="bwd-cta-landed" href="#ice-widget"
+                        onclick="var el=document.getElementById('ice-widget'); if(el){el.scrollIntoView({behavior:'smooth', block:'start'});} return false;">
+                        <i class="fa fa-calculator" aria-hidden="true"></i> Calculate landed cost
+                    </a>
+                    <a class="bwd-cta-landed bwd-cta-ai" href="#vai-widget"
+                        onclick="var el=document.getElementById('vai-widget'); if(el){el.scrollIntoView({behavior:'smooth', block:'start'});} var i=document.getElementById('vai-input'); if(i){setTimeout(function(){i.focus();}, 600);} return false;">
+                        <i class="fa fa-comments" aria-hidden="true"></i> Ask AI about this vehicle
                     </a>
                     <a class="bwd-alt" href="{{ url('/contact-us') }}">
                         <i class="fa fa-question-circle-o" aria-hidden="true"></i> How buying works
@@ -611,6 +628,10 @@
                 @endforeach
             </ul>
         </section>
+
+        @include('site.partials._import-cost-estimate')
+
+        @include('site.partials._vehicle-ai-assistant')
 
         @include('site.partials.lead')
 

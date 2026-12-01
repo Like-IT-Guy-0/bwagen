@@ -192,7 +192,7 @@
                             </div>
 
                             <div class="bw-sp-field bw-sp-col-3">
-                                <label for="MainContent_txtMinPrice">Min price ({{ config('global.amount_currency') }})</label>
+                                <label for="MainContent_txtMinPrice">Min price (USD)</label>
                                 <input name="min_price" type="text" inputmode="numeric" maxlength="9"
                                     placeholder="No minimum"
                                     value="{{ isset($_GET['min_price']) ? $_GET['min_price'] : '' }}"
@@ -200,7 +200,7 @@
                             </div>
 
                             <div class="bw-sp-field bw-sp-col-3">
-                                <label for="MainContent_txtMaxPrice">Max price ({{ config('global.amount_currency') }})</label>
+                                <label for="MainContent_txtMaxPrice">Max price (USD)</label>
                                 <input name="max_price" type="text" inputmode="numeric" maxlength="9"
                                     placeholder="No maximum"
                                     value="{{ isset($_GET['max_price']) ? $_GET['max_price'] : '' }}"

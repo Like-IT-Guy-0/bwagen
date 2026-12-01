@@ -19,7 +19,7 @@
                             </div>
                         </a>
                         <div class="name">{{ $value->make->name ?? 'Unknown Make' }} {{ $value->model->name ?? 'Unknown Model' }}</div>
-                        <div class="price">{{ config('global.amount_currency') }} {{ number_format($value->price) }}</div>
+                        <div class="price">USD {{ number_format(convertPriceToUsd($value->price)) }}</div>
                         <div class="detail">{{ $value->registration_year ?? 'N/A' }} | {{ $value->mileage ?? 'N/A' }} km | {{ $value->engine_stock ?? 'N/A' }} cc</div>
                     </div>
                 </div>

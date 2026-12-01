@@ -49,7 +49,7 @@
                         No vehicles to show
                     @endif
                 </p>
-                <span>Newest first <i class="fa fa-circle" aria-hidden="true"></i> Prices in {{ config('global.amount_currency') }}</span>
+                <span>Newest first <i class="fa fa-circle" aria-hidden="true"></i> Prices in USD</span>
             </div>
 
             @if ($stocks->count() == 0)
@@ -76,6 +76,7 @@
                                 }
                             }
                             $visibleFeatures = array_slice($features, 0, 3);
+                            $usdPrice = convertPriceToUsd($value->price);
                             $specs = array_values(array_filter([
                                 ['Mileage', number_format($value->mileage) . ' km'],
                                 $engine !== '' ? ['Engine', $engine . ' cc'] : null,
@@ -140,8 +141,8 @@
                                     <div class="bwl-price">
                                         <span>FOB price</span>
                                         <strong>
-                                            <small>{{ config('global.amount_currency') }}</small>
-                                            {{ number_format($value->price) }}
+                                            <small>USD</small>
+                                            {{ number_format($usdPrice) }}
                                         </strong>
                                     </div>
                                     <a class="bwl-view" href="{{ url('details/' . $value->id) }}">
@@ -185,6 +186,8 @@
             @endif
         </div>
     </main>
+
+    @include('site.partials._vehicle-recommendations')
 @endsection
 
 @push('page-scripts')

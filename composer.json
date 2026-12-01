@@ -10,16 +10,17 @@
     "require": {
         "php": "^8.2",
         "anhskohbo/no-captcha": "^3.6",
-        "opcodesio/log-viewer": "3.x-dev",
         "guzzlehttp/guzzle": "^7.8",
         "intervention/image": "^2.7",
         "laravel/framework": "^13.0",
         "laravel/telescope": "^5.0",
         "laravel/tinker": "^3.0",
         "laravel/ui": "^4.5",
+        "opcodesio/log-viewer": "3.x-dev",
         "owen-it/laravel-auditing": "^14.0",
         "prabowosd/laravel-collective-html": "^1.2",
         "shetabit/visitor": "^4.2",
+        "smalot/pdfparser": "^2.14",
         "spatie/laravel-permission": "^6.0",
         "twilio/sdk": "^8.5"
     },

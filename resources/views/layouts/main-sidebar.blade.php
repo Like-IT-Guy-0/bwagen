@@ -259,6 +259,20 @@
                     </li>
                 @endif
 
+                @php
+                    $sidebarRole = Auth::check() && Auth::user()->roles->isNotEmpty()
+                        ? strtolower(Auth::user()->roles[0]->name ?? '')
+                        : '';
+                @endphp
+                @if (in_array($sidebarRole, ['admin', 'super admin', 'super-admin']))
+                    <li class="nav-item">
+                        <a href="{{ url('/admin/import-rates') }}" class="nav-link">
+                            <i class="fas fa-percent nav-icon"></i>
+                            <p>Import Rates</p>
+                        </a>
+                    </li>
+                @endif
+
                 @if (Auth::user()->roles[0]->hasAnyPermission('audit-report'))
                     <li class="nav-item">
                         <a href="{{ url('audit-report') }}" class="nav-link">

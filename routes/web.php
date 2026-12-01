@@ -71,6 +71,10 @@ Route::group(['middleware' => ['sanitize', 'log.visits', 'throttle:60,1']], func
     Route::post('/send-email', [HomeController::class, 'test_mail']);
 });
 
+Route::post('/details/{id}/ai-ask', [\App\Http\Controllers\VehicleAiController::class, 'ask'])
+    ->middleware(['sanitize', 'throttle:20,1'])
+    ->name('details.ai.ask');
+
 Route::group(['middleware' => ['auth', 'sanitize', 'throttle:60,1', 'verified']], function() {
     Route::get('/home', [HomeController::class, 'index'])->name('home');
     Route::get('/visitor_dashboard', [HomeController::class, 'visitor_dashboard'])->name('visitor_dashboard');
@@ -196,4 +200,17 @@ Route::group(['middleware' => ['auth', 'sanitize', 'throttle:60,1', 'verified']]
         Route::get('blog-category/edit/{id}','edit');
         Route::get('blog-category/show/{id}','show');
     });
+});
+
+/// Admin — Import cost management (web session auth)
+Route::middleware(['auth', 'sanitize', 'permission:stock-edit'])->group(function () {
+    Route::get('admin/import-rates', function () {
+        return view('admin.import-rates');
+    })->name('admin.import-rates');
+
+    Route::get('admin/import-rates/rates', [\App\Http\Controllers\Api\ImportRateController::class, 'getRates']);
+    Route::post('admin/import-rates/rates', [\App\Http\Controllers\Api\ImportRateController::class, 'updateRates']);
+    Route::get('admin/import-rates/history', [\App\Http\Controllers\Api\ImportRateController::class, 'getHistory']);
+    Route::post('admin/import-rates/history', [\App\Http\Controllers\Api\ImportRateController::class, 'saveToHistory']);
+    Route::post('admin/import-rates/suggest', [\App\Http\Controllers\Api\ImportRateController::class, 'suggestRates']);
 });

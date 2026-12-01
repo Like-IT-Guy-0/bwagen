@@ -185,3 +185,61 @@ function timeAgo($timestamp) {
         return $days . ' day' . ($days !== 1 ? 's' : '') . ' ago';
     }
 }
+
+/**
+ * Get units of configured amount_currency per 1 USD (e.g. ~278 PKR per 1 USD).
+ * Uses a cached live FX lookup with a configurable fallback.
+ */
+if (!function_exists('getUsdExchangeRate')) {
+    function getUsdExchangeRate(): float {
+        $currency = strtoupper((string) config('global.amount_currency', 'USD'));
+        if ($currency === 'USD' || $currency === '') {
+            return 1.0;
+        }
+
+        $fallback = (float) config('global.usd_exchange_rate', 278.0);
+        if ($fallback <= 0) {
+            $fallback = 278.0;
+        }
+
+        $cacheKey = 'fx_usd_rate_' . $currency;
+        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        if (is_numeric($cached) && (float) $cached > 0) {
+            return (float) $cached;
+        }
+
+        try {
+            $res = \Illuminate\Support\Facades\Http::timeout(3)
+                ->acceptJson()
+                ->get('https://open.er-api.com/v6/latest/USD');
+
+            if ($res->successful()) {
+                $rate = $res->json('rates.' . $currency);
+                if (is_numeric($rate) && (float) $rate > 0) {
+                    $rate = (float) $rate;
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, $rate, now()->addHours(12));
+                    return $rate;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall back quietly and cache briefly so offline environments don't stall repeated page loads.
+        }
+
+        \Illuminate\Support\Facades\Cache::put($cacheKey, $fallback, now()->addMinutes(15));
+        return $fallback;
+    }
+}
+
+/**
+ * Convert a stock price from config('global.amount_currency') into USD.
+ */
+if (!function_exists('convertPriceToUsd')) {
+    function convertPriceToUsd($amount): float {
+        $numeric = (float) $amount;
+        if ($numeric <= 0) {
+            return 0.0;
+        }
+        $rate = getUsdExchangeRate();
+        return round($numeric / $rate, 2);
+    }
+}
