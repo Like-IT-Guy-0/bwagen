@@ -61,30 +61,33 @@ class RateSuggestionService
             $prompt .= "recommendations should be an array of 2-3 actionable tips.\n";
             $prompt .= "All rates should be reasonable for international vehicle imports.\n";
 
-            $response = Http::withHeaders([
-                'Content-Type' => 'application/json',
-            ])->withQueryParameters([
-                'key' => $this->apiKey,
-            ])->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent",
-                [
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [
-                                ['text' => $prompt]
+            $response = Http::timeout(15)
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    // Header, not query string: provider exception messages embed
+                    // the full URL and would log the credential.
+                    'x-goog-api-key' => (string) $this->apiKey,
+                ])->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent",
+                    [
+                        'contents' => [
+                            [
+                                'role' => 'user',
+                                'parts' => [
+                                    ['text' => $prompt]
+                                ]
                             ]
+                        ],
+                        'generationConfig' => [
+                            'temperature' => 0.5,
+                            'maxOutputTokens' => 512,
                         ]
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.5,
-                        'maxOutputTokens' => 512,
                     ]
-                ]
-            );
+                );
 
             if ($response->failed()) {
-                Log::error('Rate Suggestion AI Error: ' . $response->body());
+                Log::error('Rate Suggestion AI Error (' . $response->status() . '): '
+                    . redact_ai_secrets(mb_substr((string) $response->body(), 0, 500)));
                 return $this->getDefaultSuggestions();
             }
 
@@ -117,8 +120,8 @@ class RateSuggestionService
 
             return $this->getDefaultSuggestions();
 
-        } catch (\Exception $e) {
-            Log::error('Rate Suggestion Exception: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error('Rate Suggestion Exception: ' . redact_ai_secrets($e->getMessage()));
             return $this->getDefaultSuggestions();
         }
     }

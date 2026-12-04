@@ -243,3 +243,128 @@ if (!function_exists('convertPriceToUsd')) {
         return round($numeric / $rate, 2);
     }
 }
+
+/**
+ * Strip credentials from any text before it is written to a log.
+ *
+ * Provider exception messages contain the full request URL, which used to carry
+ * the Google API key in the query string. Keep this defensive even though the
+ * key now travels in a header, so a future regression cannot leak it.
+ */
+if (!function_exists('redact_ai_secrets')) {
+    function redact_ai_secrets($text): string {
+        $text = (string) $text;
+
+        // Query-string credentials: ?key=... &api_key=... &access_token=...
+        $text = preg_replace('/([?&](?:key|api_key|access_token|token)=)[^&\s"\'<]*/i', '$1<redacted>', $text);
+        // Known provider key formats.
+        $text = preg_replace('/\b(AIza[0-9A-Za-z_\-]{8,}|sk-[0-9A-Za-z_\-]{8,}|gsk_[0-9A-Za-z_\-]{6,}|nvapi-[0-9A-Za-z_\-]{6,})\b/', '<redacted>', $text);
+        // Authorization / api-key headers.
+        $text = preg_replace('/((?:x-goog-api-key|authorization)["\s:=>]+)[^,"\s}&<]+/i', '$1<redacted>', $text);
+
+        return $text;
+    }
+}
+
+/**
+ * Canonical map of the pages the AI site guide may link to.
+ *
+ * config/ai_links.php is the single source of truth for both sides of that contract: the
+ * system prompt (OpenRouterService::siteGuideChat) and the chat widget's link allowlist
+ * (_site-ai-assistant.blade.php). The declared pages are filtered against the live route
+ * table, so a page can only be linked when its public GET route really exists - anything
+ * behind a login, a write route, or a typo is dropped rather than becoming a dead link.
+ *
+ * @return array<string, array{path: string, label: string, aliases: array<int, string>}>
+ */
+if (!function_exists('ai_page_links')) {
+    function ai_page_links(): array {
+        static $links = null;
+        if ($links !== null) {
+            return $links;
+        }
+
+        $links = [];
+        $pages = (array) config('ai_links.pages', []);
+        if ($pages === []) {
+            return $links;
+        }
+
+        try {
+            $routes = app('router')->getRoutes();
+        } catch (\Throwable $e) {
+            return $links;
+        }
+
+        $public = [];
+        foreach ($routes as $route) {
+            $methods = $route->methods();
+
+            // GET only, and never a Route::any() endpoint: those are form handlers.
+            if (!in_array('GET', $methods, true) || count($methods) > 2) {
+                continue;
+            }
+
+            $blocked = ['auth', 'verified', 'permission', 'role', 'can', 'guest'];
+            $private = false;
+            foreach ((array) $route->gatherMiddleware() as $middleware) {
+                if (!is_string($middleware)) {
+                    continue;
+                }
+                $name = explode(':', $middleware)[0];
+                if (in_array($name, $blocked, true) || str_starts_with($name, 'auth.')) {
+                    $private = true;
+                    break;
+                }
+            }
+            if ($private) {
+                continue;
+            }
+
+            // A route URI has no leading slash; the root route's URI is an empty string.
+            $public['/' . trim((string) $route->uri(), '/')] = true;
+        }
+
+        foreach ($pages as $key => $page) {
+            if (!is_array($page)) {
+                continue;
+            }
+            $path = (string) ($page['path'] ?? '');
+            if ($path === '' || !isset($public[$path])) {
+                continue;
+            }
+
+            $aliases = [];
+            foreach ((array) ($page['aliases'] ?? []) as $alias) {
+                $alias = mb_strtolower(trim((string) $alias));
+                if ($alias !== '') {
+                    $aliases[] = $alias;
+                }
+            }
+
+            $links[(string) $key] = [
+                'path' => $path,
+                'label' => (string) ($page['label'] ?? $path),
+                'aliases' => $aliases,
+            ];
+        }
+
+        return $links;
+    }
+}
+
+/**
+ * The same map keyed by path, which is the shape the browser allowlist needs.
+ *
+ * @return array<string, string> path => link label
+ */
+if (!function_exists('ai_page_lookup')) {
+    function ai_page_lookup(): array {
+        $lookup = [];
+        foreach (ai_page_links() as $page) {
+            $lookup[$page['path']] = $page['label'];
+        }
+
+        return $lookup;
+    }
+}

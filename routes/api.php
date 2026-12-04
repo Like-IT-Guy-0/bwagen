@@ -20,21 +20,21 @@ Route::middleware('auth:api')->get('/user', function (Request $request) {
 
 /*
 | Public AI endpoints — used by the public website (no login required).
+|
+| Only the three routes the site widgets actually call. The conversational
+| /chat and /vehicle-question endpoints were never called by any view and just
+| exposed unauthenticated AI calls, so both the routes and their controller
+| methods were removed.
 */
 Route::middleware('throttle:20,1')->prefix('import-cost')->group(function () {
     Route::get('estimate', [\App\Http\Controllers\Api\ImportCostController::class, 'estimate']);
     Route::get('recommend', [\App\Http\Controllers\Api\ImportCostController::class, 'recommend']);
-    Route::post('chat', [\App\Http\Controllers\Api\ImportCostController::class, 'chat']);
-    Route::post('vehicle-question', [\App\Http\Controllers\Api\ImportCostController::class, 'vehicleQuestion']);
     Route::post('suggest-destination', [\App\Http\Controllers\Api\ImportCostController::class, 'suggestDestination']);
 });
 
 /*
-| Protected endpoints — rate configuration and history (admin only).
+| Rate configuration and history are admin-only and live on the session-authed
+| web routes in routes/web.php (admin/import-rates/*). The old auth:api group
+| below was removed because the api guard uses the "token" driver while the
+| users table has no api_token column, so every request could only ever 401.
 */
-Route::middleware(['auth:api', 'permission:stock-edit'])->prefix('import-rates')->group(function () {
-    Route::get('rates', [\App\Http\Controllers\Api\ImportRateController::class, 'getRates']);
-    Route::put('rates', [\App\Http\Controllers\Api\ImportRateController::class, 'updateRates']);
-    Route::get('history', [\App\Http\Controllers\Api\ImportRateController::class, 'getHistory']);
-    Route::post('history', [\App\Http\Controllers\Api\ImportRateController::class, 'saveToHistory']);
-});

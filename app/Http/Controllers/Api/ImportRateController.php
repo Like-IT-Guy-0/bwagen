@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\EnhancedGeminiAIService;
 use App\Services\RateSuggestionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -13,13 +12,11 @@ use App\Models\User;
 
 class ImportRateController extends Controller
 {
-    protected $gemini;
     protected $rates;
     protected $rateSuggester;
 
     public function __construct()
     {
-        $this->gemini = new EnhancedGeminiAIService();
         $this->rateSuggester = new RateSuggestionService();
         // Default rates that can be overridden
         $this->rates = [
@@ -81,6 +78,8 @@ class ImportRateController extends Controller
 
         ImportRateSetting::updateOrCreate(['id' => 1], $this->rates);
         Cache::forever('import_rates_config', $this->rates);
+        // Public estimates read this key; drop it so the saved rates apply at once.
+        Cache::forget('import_rate_admin_overrides_v1');
 
         return response()->json([
             'success' => true,

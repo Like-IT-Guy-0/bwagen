@@ -1,5 +1,5 @@
 <aside class="main-sidebar sidebar-light-primary elevation-4">
-    <a href="{{ url('/home') }}" class="brand-link">
+    <a href="{{ url('/dashboard') }}" class="brand-link">
         <img class="logo-brand" src="{{ asset('viewly_assets/dist/img/AdminLTELogo.png') }}" alt="Bwagen Admin">
     </a>
 
@@ -8,7 +8,7 @@
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu"
                 data-accordion="false">
                 <li class="nav-item">
-                    <a href="{{ url('/home') }}" class="nav-link">
+                    <a href="{{ url('/dashboard') }}" class="nav-link">
                         <i class="fas fa-tachometer-alt nav-icon"></i>
                         <p>
                             Dashboard

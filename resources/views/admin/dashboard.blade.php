@@ -135,7 +135,9 @@
     });
 
     function loadCostHistory() {
-        $.get('/api/import-rates/history', function(response) {
+        // Session-authed admin route; the old /api/import-rates/* endpoints required
+        // an API token the users table cannot provide and always returned 401.
+        $.get('{{ url('admin/import-rates/history') }}', function(response) {
             if (response.success && response.data && response.data.history.length > 0) {
                 const histories = response.data.history;
                 const tbody = $('#cost-history-table');

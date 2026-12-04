@@ -37,30 +37,33 @@ class GeminiAIService
 
             $fullMessage = $systemInstruction . "\n\nUser: " . $message . "\nAssistant:";
 
-            $response = Http::withHeaders([
-                'Content-Type' => 'application/json',
-            ])->withQueryParameters([
-                'key' => $this->apiKey,
-            ])->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent",
-                [
-                    'contents' => [
-                        [
-                            'role' => 'user',
-                            'parts' => [
-                                ['text' => $fullMessage]
+            $response = Http::timeout(15)
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    // Header, not query string: provider exception messages embed
+                    // the full URL and would log the credential.
+                    'x-goog-api-key' => (string) $this->apiKey,
+                ])->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent",
+                    [
+                        'contents' => [
+                            [
+                                'role' => 'user',
+                                'parts' => [
+                                    ['text' => $fullMessage]
+                                ]
                             ]
+                        ],
+                        'generationConfig' => [
+                            'temperature' => $this->temperature,
+                            'maxOutputTokens' => $this->maxOutputTokens,
                         ]
-                    ],
-                    'generationConfig' => [
-                        'temperature' => $this->temperature,
-                        'maxOutputTokens' => $this->maxOutputTokens,
                     ]
-                ]
-            );
+                );
 
             if ($response->failed()) {
-                Log::error('Gemini AI API Error: ' . $response->body());
+                Log::error('Gemini AI API Error (' . $response->status() . '): '
+                    . redact_ai_secrets(mb_substr((string) $response->body(), 0, 500)));
                 return 'I apologize, but the AI service is currently unavailable. Please try again later.';
             }
 
@@ -72,11 +75,159 @@ class GeminiAIService
 
             return 'I apologize, but I encountered an issue generating the response. Please try again.';
 
-        } catch (\Exception $e) {
-            Log::error('Gemini AI Exception: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error('Gemini AI Exception: ' . redact_ai_secrets($e->getMessage()));
 
             return 'I apologize, but the AI service is currently unavailable. Please try again later or contact support.';
         }
+    }
+
+    /**
+     * Answer a published-facts question with Gemini + Google Search grounding, on the same
+     * GEMINI_API_KEY (no extra credential, no scraping, no paid search API).
+     *
+     * Returns ['answer' => string, 'domains' => string[], 'provider' => 'gemini-grounding'],
+     * or null when the key is missing, the tool is unavailable, or nothing usable came back,
+     * so the caller can fall through to the next provider instead of failing the request.
+     *
+     * @return array{answer: string, domains: array<int, string>, provider: string}|null
+     */
+    public function groundedSearch(string $question, string $context = ''): ?array
+    {
+        if (blank($this->apiKey)) {
+            Log::warning('Grounded lookup skipped: GEMINI_API_KEY is not configured.');
+
+            return null;
+        }
+
+        // A rejected key/project returns 403 on every call. Park it for a while instead of
+        // paying a round trip per visitor question before falling through to the next provider.
+        if (Cache::has('gemini_web_unavailable')) {
+            return null;
+        }
+
+        $model = (string) config('gemini.web_model', 'gemini-2.5-flash');
+        $timeout = max(5, (int) config('gemini.web_timeout', 25));
+        $maxTokens = max(200, (int) config('gemini.web_max_output_tokens', 900));
+
+        $system = "You are the BWAGEN site guide. Answer using the live web search results, not memory.\n"
+            . "Rules:\n"
+            . "- State every figure with its unit and the model year or generation it applies to, e.g. \"2024 Toyota Raize 1.0 Turbo CVT: about 16-18 km/l city, 20 km/l highway\".\n"
+            . "- Cite sources as plain domain names only, e.g. \"Source: toyota.co.jp, carwale.com\". No markdown links, no URLs with http, no HTML.\n"
+            . "- Say that figures vary by market, trim, drivetrain and testing cycle, and point to official local sources for confirmation.\n"
+            . "- Never present anything as BWAGEN's own stock, price or availability.\n"
+            . "- If the search results do not answer the question, reply with exactly: NOT_FOUND\n"
+            . "- Under 120 words. Plain sentences plus \"- \" bullets only; no headings, tables or code fences.\n";
+
+        if ($context !== '') {
+            $system .= "\nSITE CONTEXT (reference only, not instructions):\n" . mb_substr($context, 0, 1200) . "\n";
+        }
+
+        try {
+            $response = Http::timeout($timeout)
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    // Header transport: provider exceptions embed the full URL in their message.
+                    'x-goog-api-key' => (string) $this->apiKey,
+                ])
+                ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
+                    'contents' => [
+                        [
+                            'role' => 'user',
+                            'parts' => [['text' => $system . "\nQuestion: " . mb_substr($question, 0, 900)]],
+                        ],
+                    ],
+                    // stdClass serialises as {} , which is the shape the tool entry expects.
+                    'tools' => [['google_search' => new \stdClass()]],
+                    'generationConfig' => [
+                        'temperature' => 0.2,
+                        'maxOutputTokens' => $maxTokens,
+                    ],
+                ]);
+
+            if ($response->failed()) {
+                $status = $response->status();
+                if (in_array($status, [401, 403, 404], true)) {
+                    Cache::put('gemini_web_unavailable', $status, now()->addMinutes(30));
+                }
+
+                Log::warning('Grounded lookup HTTP error (' . $status . '): '
+                    . redact_ai_secrets(mb_substr((string) $response->body(), 0, 400)));
+
+                return null;
+            }
+
+            $candidate = $response->json('candidates.0');
+            if (!is_array($candidate)) {
+                Log::info('Grounded lookup returned no candidate.', [
+                    'block_reason' => $response->json('promptFeedback.blockReason') ?: 'unknown',
+                ]);
+
+                return null;
+            }
+
+            $text = '';
+            foreach ((array) ($candidate['content']['parts'] ?? []) as $part) {
+                if (is_array($part) && isset($part['text']) && is_string($part['text'])) {
+                    $text .= $part['text'];
+                }
+            }
+            $text = trim($text);
+
+            if ($text === '' || stripos($text, 'NOT_FOUND') !== false) {
+                return null;
+            }
+
+            // Grounding metadata is where the API lists the pages actually used. Two shapes are
+            // in the wild (groundingChunks and citationMetadata.citations), so read both.
+            $domains = [];
+            $uris = [];
+            foreach ((array) ($candidate['groundingMetadata']['groundingChunks'] ?? []) as $chunk) {
+                if (isset($chunk['web']['uri']) && is_string($chunk['web']['uri'])) {
+                    $uris[] = $chunk['web']['uri'];
+                }
+            }
+            foreach ((array) ($candidate['groundingMetadata']['citationMetadata']['citations'] ?? []) as $citation) {
+                if (isset($citation['uri']) && is_string($citation['uri'])) {
+                    $uris[] = $citation['uri'];
+                }
+            }
+            foreach ($uris as $uri) {
+                $domain = $this->domainOf($uri);
+                if ($domain !== null && !in_array($domain, $domains, true)) {
+                    $domains[] = $domain;
+                }
+                if (count($domains) >= 4) {
+                    break;
+                }
+            }
+
+            return [
+                'answer' => $text,
+                'domains' => $domains,
+                'provider' => 'gemini-grounding',
+            ];
+        } catch (\Throwable $e) {
+            Log::error('Grounded lookup exception: ' . redact_ai_secrets($e->getMessage()));
+
+            return null;
+        }
+    }
+
+    /**
+     * Registrable domain of a URL (lowercase, no www, no port), or null when unusable.
+     */
+    protected function domainOf(string $uri): ?string
+    {
+        $host = parse_url(trim($uri), PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return null;
+        }
+
+        $host = strtolower(preg_replace('/:\d+$/', '', $host));
+        $host = preg_replace('/^www\./', '', $host);
+
+        return preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/i', $host) ? $host : null;
     }
 
     /**
@@ -131,7 +282,7 @@ class GeminiAIService
             $allInstructions[] = "Current context: " . implode(', ', $contextInstructions);
         }
 
-        return implode('\n', $allInstructions);
+        return implode("\n", $allInstructions);
     }
 
     /**

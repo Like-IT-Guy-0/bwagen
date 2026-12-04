@@ -12,12 +12,10 @@ use App\Models\Package;
 
 class ImportCostController extends Controller
 {
-    protected $gemini;
     protected $enhancedGemini;
 
     public function __construct()
     {
-        $this->gemini = new \App\Services\GeminiAIService();
         $this->enhancedGemini = new EnhancedGeminiAIService();
     }
 
@@ -30,7 +28,7 @@ class ImportCostController extends Controller
     public function estimate(Request $request)
     {
         $validator = validator()->make($request->all(), [
-            'vehicle_price' => 'required|numeric|min:0',
+            'vehicle_price' => 'required|numeric|min:0|max:5000000',
             'destination_country' => 'required|string|max:100',
             'destination_port' => 'required|string|max:100',
             'make_id' => 'nullable|exists:makes,id',
@@ -49,15 +47,31 @@ class ImportCostController extends Controller
             ], 422);
         }
 
-        $vehiclePrice = $request->input('vehicle_price');
-        $destinationCountry = $request->input('destination_country');
-        $destinationPort = $request->input('destination_port');
+        $vehiclePrice = (float) $request->input('vehicle_price');
         $makeId = $request->input('make_id');
         $modelId = $request->input('model_id');
         $year = $request->input('year');
         $fuelType = $request->input('fuel_type');
         $transmission = $request->input('transmission');
-        $originCountry = (string) $request->input('origin_country', '');
+
+        // Country and port both reach the AI prompt and its cache key, so they must be
+        // values the site actually lists. Unknown countries are rejected; ports keep
+        // working when the AI destination suggester offered one outside config.
+        $destination = $this->resolveDestination(
+            (string) $request->input('destination_country'),
+            (string) $request->input('destination_port')
+        );
+
+        if ($destination === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please choose a supported destination country and port.',
+            ], 422);
+        }
+
+        $destinationCountry = $destination['country'];
+        $destinationPort = $destination['port'];
+        $originCountry = $this->sanitizeText((string) $request->input('origin_country', ''), 60);
 
         // Get vehicle specs if make/model provided
         $makeName = '';
@@ -91,111 +105,32 @@ class ImportCostController extends Controller
             $originCountry
         );
 
+        $vehicleInfo = [
+            'make' => $makeName,
+            'model' => $modelName,
+            'year' => (int) ($year ?: 0),
+            'fuel_type' => (string) ($fuelType ?: ''),
+            'transmission' => (string) ($transmission ?: ''),
+        ];
+
         if (is_array($rates)) {
-            $freight = (float) $rates['freight'];
-            $insuranceRate = (float) $rates['insurance_rate'];
-            $customsDutyRate = (float) $rates['customs_duty_rate'];
-            $portHandling = (float) $rates['port_handling'];
-            $taxRate = (float) $rates['tax_rate'];
-
-            $insurance = $vehiclePrice * $insuranceRate;
-            $customsDuty = $vehiclePrice * $customsDutyRate;
-            $taxes = $vehiclePrice * $taxRate;
-
-            $totalLandedCost = $vehiclePrice + $freight + $insurance + $customsDuty + $portHandling + $taxes;
-
-            $costEstimate = [
-                'vehicle_info' => [
-                    'make' => $makeName,
-                    'model' => $modelName,
-                    'year' => (int) ($year ?: 0),
-                    'fuel_type' => (string) ($fuelType ?: ''),
-                    'transmission' => (string) ($transmission ?: ''),
-                ],
-                'cost_breakdown' => [
-                    'vehicle_price' => number_format($vehiclePrice, 2),
-                    'freight' => number_format($freight, 2),
-                    'insurance' => number_format($insurance, 2),
-                    'customs_duty' => number_format($customsDuty, 2),
-                    'port_handling' => number_format($portHandling, 2),
-                    'taxes' => number_format($taxes, 2),
-                    'total_landed_cost' => number_format($totalLandedCost, 2),
-                ],
-                'percentages' => [
-                    'vehicle_price_percent' => $totalLandedCost > 0 ? round($vehiclePrice / $totalLandedCost * 100) : 0,
-                    'freight_percent' => $totalLandedCost > 0 ? round($freight / $totalLandedCost * 100) : 0,
-                    'insurance_percent' => $totalLandedCost > 0 ? round($insurance / $totalLandedCost * 100) : 0,
-                    'customs_duty_percent' => $totalLandedCost > 0 ? round($customsDuty / $totalLandedCost * 100) : 0,
-                    'port_handling_percent' => $totalLandedCost > 0 ? round($portHandling / $totalLandedCost * 100) : 0,
-                    'taxes_percent' => $totalLandedCost > 0 ? round($taxes / $totalLandedCost * 100) : 0,
-                    'total_additional_percent' => $totalLandedCost > 0 ? round(($freight + $insurance + $customsDuty + $portHandling + $taxes) / $totalLandedCost * 100) : 0,
-                ],
-                'indicative_note' => 'Indicative estimate using AI-suggested, destination-specific rates. Actual customs assessments may vary.',
-                'calculation_timestamp' => now(),
-                'ai_rates' => [
-                    'freight' => $freight,
-                    'insurance_rate' => $insuranceRate,
-                    'customs_duty_rate' => $customsDutyRate,
-                    'port_handling' => $portHandling,
-                    'tax_rate' => $taxRate,
-                    'reason' => $rates['reason'] ?? '',
-                    'tips' => $rates['tips'] ?? [],
-                    'source' => 'ai',
-                ],
-            ];
+            $costEstimate = $this->buildEstimate(
+                $rates,
+                $vehiclePrice,
+                $vehicleInfo,
+                'Indicative estimate using AI-suggested, destination-specific rates. Actual customs assessments may vary.',
+                'ai'
+            );
         } else {
             // Fallback to realistic, destination-specific static rates (no AI).
             $rates = $ai->staticRates($destinationCountry, $destinationPort);
-            $freight = (float) $rates['freight'];
-            $insuranceRate = (float) $rates['insurance_rate'];
-            $customsDutyRate = (float) $rates['customs_duty_rate'];
-            $portHandling = (float) $rates['port_handling'];
-            $taxRate = (float) $rates['tax_rate'];
-
-            $insurance = $vehiclePrice * $insuranceRate;
-            $customsDuty = $vehiclePrice * $customsDutyRate;
-            $taxes = $vehiclePrice * $taxRate;
-            $totalLandedCost = $vehiclePrice + $freight + $insurance + $customsDuty + $portHandling + $taxes;
-
-            $costEstimate = [
-                'vehicle_info' => [
-                    'make' => $makeName,
-                    'model' => $modelName,
-                    'year' => (int) ($year ?: 0),
-                    'fuel_type' => (string) ($fuelType ?: ''),
-                    'transmission' => (string) ($transmission ?: ''),
-                ],
-                'cost_breakdown' => [
-                    'vehicle_price' => number_format($vehiclePrice, 2),
-                    'freight' => number_format($freight, 2),
-                    'insurance' => number_format($insurance, 2),
-                    'customs_duty' => number_format($customsDuty, 2),
-                    'port_handling' => number_format($portHandling, 2),
-                    'taxes' => number_format($taxes, 2),
-                    'total_landed_cost' => number_format($totalLandedCost, 2),
-                ],
-                'percentages' => [
-                    'vehicle_price_percent' => $totalLandedCost > 0 ? round($vehiclePrice / $totalLandedCost * 100) : 0,
-                    'freight_percent' => $totalLandedCost > 0 ? round($freight / $totalLandedCost * 100) : 0,
-                    'insurance_percent' => $totalLandedCost > 0 ? round($insurance / $totalLandedCost * 100) : 0,
-                    'customs_duty_percent' => $totalLandedCost > 0 ? round($customsDuty / $totalLandedCost * 100) : 0,
-                    'port_handling_percent' => $totalLandedCost > 0 ? round($portHandling / $totalLandedCost * 100) : 0,
-                    'taxes_percent' => $totalLandedCost > 0 ? round($taxes / $totalLandedCost * 100) : 0,
-                    'total_additional_percent' => $totalLandedCost > 0 ? round(($freight + $insurance + $customsDuty + $portHandling + $taxes) / $totalLandedCost * 100) : 0,
-                ],
-                'indicative_note' => 'Indicative estimate using destination-specific average rates. Actual customs assessments may vary.',
-                'calculation_timestamp' => now(),
-                'ai_rates' => [
-                    'freight' => $freight,
-                    'insurance_rate' => $insuranceRate,
-                    'customs_duty_rate' => $customsDutyRate,
-                    'port_handling' => $portHandling,
-                    'tax_rate' => $taxRate,
-                    'reason' => $rates['reason'] ?? '',
-                    'tips' => $rates['tips'] ?? [],
-                    'source' => 'static',
-                ],
-            ];
+            $costEstimate = $this->buildEstimate(
+                $rates,
+                $vehiclePrice,
+                $vehicleInfo,
+                'Indicative estimate using destination-specific average rates. Actual customs assessments may vary.',
+                (string) ($rates['source'] ?? 'static')
+            );
         }
 
         return response()->json([
@@ -238,8 +173,9 @@ class ImportCostController extends Controller
         $transmission = $request->input('transmission');
         $destinationCountry = $request->input('destination_country');
 
-        // Get vehicles from database
-        $vehicles = Stock::with(['make', 'model', 'fcountry', 'ffuel', 'ffuel'])
+        // Get vehicles from database. Fuel, transmission and country are field-slug
+        // UUIDs, so their relations must be loaded to compare readable values.
+        $vehicles = Stock::with(['make', 'model', 'fcountry', 'ffuel', 'ftransmission'])
             ->where('status', 1)
             ->get();
 
@@ -287,22 +223,25 @@ class ImportCostController extends Controller
                 }
             }
 
-            // Fuel type match
-            if ($fuelType && $stock->fuel && strtolower($stock->fuel) === strtolower($fuelType)) {
+            // Fuel type match (raw column is a field-slug UUID; compare the label).
+            $stockFuel = (string) ($stock->ffuel->value ?? '');
+            if ($fuelType && $stockFuel !== '' && strtolower($stockFuel) === strtolower((string) $fuelType)) {
                 $score += 15;
-                $reasons[] = "{$stock->fuel} fuel type";
+                $reasons[] = "{$stockFuel} fuel type";
             }
 
-            // Transmission match
-            if ($transmission && $stock->transmission && strtolower($stock->transmission) === strtolower($transmission)) {
+            // Transmission match (label, not the stored UUID).
+            $stockTransmission = (string) ($stock->ftransmission->value ?? '');
+            if ($transmission && $stockTransmission !== '' && strtolower($stockTransmission) === strtolower((string) $transmission)) {
                 $score += 15;
-                $reasons[] = "{$stock->transmission} transmission";
+                $reasons[] = "{$stockTransmission} transmission";
             }
 
-            // Destination country
-            if ($destinationCountry && $stock->country && strtolower($stock->country) === strtolower($destinationCountry)) {
+            // Destination country (label, not the stored UUID).
+            $stockCountry = (string) ($stock->fcountry->value ?? '');
+            if ($destinationCountry && $stockCountry !== '' && strtolower($stockCountry) === strtolower((string) $destinationCountry)) {
                 $score += 20;
-                $reasons[] = "Available in {$stock->country}";
+                $reasons[] = "Available in {$stockCountry}";
             }
 
             if ($score > 0) {
@@ -317,6 +256,9 @@ class ImportCostController extends Controller
                         'year' => $stock->manufacture_year,
                         'price' => round($stockPriceUsd, 2),
                         'title_image' => $stock->title_image,
+                        'fuel' => $stockFuel,
+                        'transmission' => $stockTransmission,
+                        'country' => $stockCountry,
                     ],
                 ];
             }
@@ -328,11 +270,15 @@ class ImportCostController extends Controller
         // Return top 5 recommendations
         $topRecommendations = array_slice($recommendations, 0, 5);
 
-        // Slim down the payload: keep only what the frontend needs.
+        // Slim down the payload: keep the identifiers the frontend needs plus the
+        // relation labels the comparison report renders, so no raw UUIDs leak out.
         foreach ($topRecommendations as &$rec) {
+            $stock = $rec['stock'];
             $rec['stock'] = [
-                'id' => isset($rec['stock']['id']) ? $rec['stock']['id'] : null,
-                'title_image' => isset($rec['stock']['title_image']) ? $rec['stock']['title_image'] : null,
+                'id' => $stock->id ?? null,
+                'title_image' => $stock->title_image ?? null,
+                'ffuel' => ['value' => $stock->ffuel->value ?? null],
+                'ftransmission' => ['value' => $stock->ftransmission->value ?? null],
             ];
         }
         unset($rec);
@@ -350,45 +296,6 @@ class ImportCostController extends Controller
                 'recommendations' => $topRecommendations,
                 'count' => count($topRecommendations),
                 'comparison_report' => $comparisonReport,
-            ],
-        ]);
-    }
-
-    /**
-     * Conversational AI assistant for vehicle/import questions.
-     *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function chat(Request $request)
-    {
-        $validator = validator()->make($request->all(), [
-            'message' => 'required|string|max:2000',
-            'context' => 'sometimes|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $message = $request->input('message');
-        $context = [];
-
-        if ($request->has('context')) {
-            $context = json_decode($request->input('context'), true) ?? [];
-        }
-
-        // Use enhanced Gemini service for richer responses
-        $response = $this->enhancedGemini->chat($message, $context);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'response' => $response,
             ],
         ]);
     }
@@ -418,11 +325,13 @@ class ImportCostController extends Controller
             ], 422);
         }
 
-        $country = $request->input('country', '');
-        $port = $request->input('port', '');
-        $price = $request->input('vehicle_price');
-        $make = $request->input('vehicle_make', '');
-        $model = $request->input('vehicle_model', '');
+        // Everything below is echoed into an AI prompt and hashed into a cache key, so
+        // bound and clean it first: control characters and unbounded text are both risks.
+        $country = $this->sanitizeText((string) $request->input('country', ''), 60);
+        $port = $this->sanitizeText((string) $request->input('port', ''), 50);
+        $price = is_numeric($request->input('vehicle_price')) ? (float) $request->input('vehicle_price') : null;
+        $make = $this->sanitizeText((string) $request->input('vehicle_make', ''), 40);
+        $model = $this->sanitizeText((string) $request->input('vehicle_model', ''), 40);
 
         $countries = config('global.countries', []);
 
@@ -456,8 +365,16 @@ class ImportCostController extends Controller
             }
         }
 
-        // Cache: return instantly if we've already computed this suggestion.
-        $cacheKey = 'suggest_dest_' . md5(($country ?: '') . '|' . ($port ?: '') . '|' . ($make ?: '') . '|' . ($model ?: '') . '|' . ($price ?: ''));
+        // Cache: return instantly if we've already computed this suggestion. The key is
+        // normalised (case and whitespace variants must not each cost an AI call) and the
+        // price is bucketed, so the file cache cannot grow per arbitrary input.
+        $cacheKey = 'suggest_dest_v2_' . md5(implode('|', [
+            mb_strtolower($country),
+            mb_strtolower($port),
+            mb_strtolower($make),
+            mb_strtolower($model),
+            $price === null ? '' : (string) (int) (floor($price / 5000) * 5000),
+        ]));
         $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
         if (is_array($cached)) {
             return response()->json(['success' => true, 'data' => $cached]);
@@ -531,9 +448,10 @@ class ImportCostController extends Controller
                 : "Country '{$country}' not found. Did you mean '{$suggestedCountry}'?",
         ];
 
-        // Only cache when AI succeeded (or is intentionally disabled) so transient outages aren't cached for hours.
+        // Only cache when AI succeeded (or is intentionally disabled) so transient outages aren't
+        // cached, and keep the TTL short: every entry is disk on the file cache driver.
         if ($aiSucceeded) {
-            \Illuminate\Support\Facades\Cache::put($cacheKey, $responseData, now()->addHours(6));
+            \Illuminate\Support\Facades\Cache::put($cacheKey, $responseData, now()->addHours(2));
         }
 
         return response()->json([
@@ -543,46 +461,117 @@ class ImportCostController extends Controller
     }
 
     /**
-     * Get AI-powered vehicle question answer.
+     * Build the landed-cost payload shared by the AI-rate and static-rate paths.
      *
-     * @param Request $request
-     * @return \Illuminate\Http\JsonResponse
+     * @param array<string, mixed> $rates
+     * @param array<string, mixed> $vehicleInfo
+     * @return array<string, mixed>
      */
-    public function vehicleQuestion(Request $request)
+    protected function buildEstimate(array $rates, float $vehiclePrice, array $vehicleInfo, string $note, string $source): array
     {
-        $validator = validator()->make($request->all(), [
-            'question' => 'required|string|max:2000',
-            'budget' => 'sometimes|numeric|min:0',
-            'destination' => 'sometimes|string',
-        ]);
+        $freight = max(0, (float) ($rates['freight'] ?? 0));
+        $insuranceRate = max(0, (float) ($rates['insurance_rate'] ?? 0));
+        $customsDutyRate = max(0, (float) ($rates['customs_duty_rate'] ?? 0));
+        $portHandling = max(0, (float) ($rates['port_handling'] ?? 0));
+        $taxRate = max(0, (float) ($rates['tax_rate'] ?? 0));
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
+        $insurance = $vehiclePrice * $insuranceRate;
+        $customsDuty = $vehiclePrice * $customsDutyRate;
+        $taxes = $vehiclePrice * $taxRate;
+        $additional = $freight + $insurance + $customsDuty + $portHandling + $taxes;
+        $totalLandedCost = $vehiclePrice + $additional;
 
-        $question = $request->input('question');
-        $budget = $request->input('budget');
-        $destination = $request->input('destination');
+        $percent = fn (float $value): int => $totalLandedCost > 0 ? (int) round($value / $totalLandedCost * 100) : 0;
 
-        $context = [];
-        if ($budget) {
-            $context['buyer_budget'] = $budget;
-        }
-        if ($destination) {
-            $context['buyer_destination'] = $destination;
-        }
-
-        $response = $this->enhancedGemini->answerVehicleQuestion($question, $context);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'response' => $response,
+        return [
+            'vehicle_info' => $vehicleInfo,
+            'cost_breakdown' => [
+                'vehicle_price' => number_format($vehiclePrice, 2),
+                'freight' => number_format($freight, 2),
+                'insurance' => number_format($insurance, 2),
+                'customs_duty' => number_format($customsDuty, 2),
+                'port_handling' => number_format($portHandling, 2),
+                'taxes' => number_format($taxes, 2),
+                'total_landed_cost' => number_format($totalLandedCost, 2),
             ],
-        ]);
+            'percentages' => [
+                'vehicle_price_percent' => $percent($vehiclePrice),
+                'freight_percent' => $percent($freight),
+                'insurance_percent' => $percent($insurance),
+                'customs_duty_percent' => $percent($customsDuty),
+                'port_handling_percent' => $percent($portHandling),
+                'taxes_percent' => $percent($taxes),
+                'total_additional_percent' => $percent($additional),
+            ],
+            'indicative_note' => $note,
+            'calculation_timestamp' => now(),
+            'ai_rates' => [
+                'freight' => $freight,
+                'insurance_rate' => $insuranceRate,
+                'customs_duty_rate' => $customsDutyRate,
+                'port_handling' => $portHandling,
+                'tax_rate' => $taxRate,
+                'reason' => (string) ($rates['reason'] ?? ''),
+                'tips' => is_array($rates['tips'] ?? null)
+                    ? array_values(array_filter($rates['tips'], 'is_string'))
+                    : [],
+                'source' => $source,
+            ],
+        ];
+    }
+
+    /**
+     * Match a destination against the site's own country/port lists.
+     *
+     * The country must exist in config('global.countries') because it reaches both the
+     * AI prompt and the rate cache key. A port is canonicalised when config knows it and
+     * otherwise kept as sanitised text, so a port offered by the AI destination suggester
+     * still works.
+     *
+     * @return array{country: string, port: string}|null
+     */
+    protected function resolveDestination(string $country, string $port): ?array
+    {
+        $cleanCountry = $this->sanitizeText($country, 60);
+        $cleanPort = $this->sanitizeText($port, 50);
+
+        if ($cleanCountry === '' || $cleanPort === '') {
+            return null;
+        }
+
+        $resolvedCountry = null;
+        foreach ((array) config('global.countries', []) as $name) {
+            if (is_string($name) && mb_strtolower(trim($name)) === mb_strtolower($cleanCountry)) {
+                $resolvedCountry = trim($name);
+                break;
+            }
+        }
+
+        if ($resolvedCountry === null) {
+            return null;
+        }
+
+        $portMap = (array) config('ports', []);
+        $configuredPorts = (array) ($portMap[$resolvedCountry] ?? []);
+
+        foreach ($configuredPorts as $name) {
+            if (is_string($name) && mb_strtolower(trim($name)) === mb_strtolower($cleanPort)) {
+                return ['country' => $resolvedCountry, 'port' => trim($name)];
+            }
+        }
+
+        return ['country' => $resolvedCountry, 'port' => $cleanPort];
+    }
+
+    /**
+     * Strip control characters, collapse whitespace and bound the length of free text
+     * that is about to reach an AI provider or become part of a cache key.
+     */
+    protected function sanitizeText(string $value, int $max = 60): string
+    {
+        $value = preg_replace('/[\p{C}]+/u', '', $value) ?? '';
+        $value = preg_replace('/\s+/u', ' ', $value) ?? '';
+
+        return mb_substr(trim($value), 0, $max);
     }
 }

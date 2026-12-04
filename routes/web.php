@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Auth\LoginController;
+
 use App\Http\Controllers\{
     HomeController,
     RoleController,
@@ -41,10 +43,30 @@ Route::get('/custome', function() {
     return 'Application cache has been cleared';
 });
 
-Auth::routes();
+// Canonical auth screens for the web guard: the login screen lives at GET|POST /auth, together
+// with /register, POST /logout and the password screens. LoginController/RegisterController keep
+// their own guest middleware, and laravel/ui's ThrottlesLogins already locks a key out after 5
+// failed attempts for 60 seconds; this route-level limiter only caps page churn.
+// Passing login => false stops Auth::routes() from claiming /login and the "login" route name,
+// so /auth is the only real screen and every existing route('login') call still resolves to it.
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/auth', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::post('/auth', [LoginController::class, 'login']);
+
+    Auth::routes(['login' => false]);
+});
+
+// Retired URLs keep answering with a redirect so bookmarks and old links never 404. No auth or
+// guest middleware here, so the hop is identical for signed-out and signed-in visitors; a 307 on
+// the POST carries the form body through to the new endpoint.
+Route::get('/login', fn () => redirect()->route('login'))->middleware('throttle:60,1');
+Route::post('/login', fn () => redirect()->route('login', [], 307))->middleware('throttle:60,1');
+Route::get('/home', fn () => redirect()->route('dashboard'))->middleware('throttle:60,1');
 
 Route::group(['middleware' => ['sanitize', 'log.visits', 'throttle:60,1']], function() {
-    Route::get('/', [SiteController::class, 'home'])->name('home');
+    // Named site.home: the post-login dashboard owns the "dashboard" route name, and this public
+    // landing page must never be reachable under a name that auth redirects could resolve to.
+    Route::get('/', [SiteController::class, 'home'])->name('site.home');
     Route::get('/about-us', [SiteController::class, 'about_us'])->name('about-us');
     Route::get('/site-map', [SiteController::class, 'sitemap'])->name('site-map');
     Route::get('/privacy_policy', [SiteController::class, 'privacy_policy'])->name('privacy_policy');
@@ -75,8 +97,14 @@ Route::post('/details/{id}/ai-ask', [\App\Http\Controllers\VehicleAiController::
     ->middleware(['sanitize', 'throttle:20,1'])
     ->name('details.ai.ask');
 
+Route::post('/site-ai/ask', [\App\Http\Controllers\SiteAssistantController::class, 'ask'])
+    ->middleware(['sanitize', 'throttle:30,1'])
+    ->name('site.ai.ask');
+
 Route::group(['middleware' => ['auth', 'sanitize', 'throttle:60,1', 'verified']], function() {
-    Route::get('/home', [HomeController::class, 'index'])->name('home');
+    // The one dashboard for every authenticated user (HomeController@index renders view('home')).
+    // RouteServiceProvider::HOME is the /dashboard path, and auth redirects land on this route.
+    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
     Route::get('/visitor_dashboard', [HomeController::class, 'visitor_dashboard'])->name('visitor_dashboard');
 
     // Route::resource('roles', RoleController::class);

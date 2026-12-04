@@ -12,7 +12,8 @@ return [
     'default' => 'jenssegers',
 
     //except save request or route names
-    'except' =>  ['login', 'register'],
+    // 'login' is the retired path kept alive by a redirect; 'auth' is the current login screen.
+    'except' =>  ['auth', 'login', 'register'],
 
 
     //name of the table which visit records should save in

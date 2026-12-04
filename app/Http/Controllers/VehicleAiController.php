@@ -17,10 +17,11 @@ class VehicleAiController extends Controller
 
     public function ask(Request $request, $id)
     {
+        // Only publicly visible stock may be queried through this open endpoint.
         $stock = Stock::with([
             'make', 'model', 'package', 'fcountry', 'fcolor',
             'ffuel', 'fsteering', 'ftransmission', 'fdrive', 'fstock_action',
-        ])->findOrFail($id);
+        ])->where('status', 1)->findOrFail($id);
 
         $validated = $request->validate([
             'message' => 'required|string|max:2000',

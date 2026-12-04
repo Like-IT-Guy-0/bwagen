@@ -103,13 +103,35 @@ class HomeController extends Controller
 
         $makes = Make::select('id', 'name', 'logo')->get();
 
+        // stocks.category does NOT hold a field_slug id: StockController::store/update (and the
+        // "Category" multi-select in stock/create.blade.php) save it as a comma-joined list of
+        // sections.id values, so the previous field_slugs sub-select returned NULL for all 86 rows.
+        // Split that list with FIND_IN_SET and label it from sections.name. A stock can sit in
+        // several sections, so these group counts are assignments and may exceed the row count;
+        // rows with no category are counted separately and shown as "Uncategorized".
         $stockCountByCategory = DB::table('stocks')
-        ->select(DB::raw('(select UPPER(value) from field_slugs where id = category order by created_at desc limit 1) as category'), DB::raw('count(*) as count'))
-        ->groupBy('category')
-        ->get();
+            ->join('sections', function ($join) {
+                $join->on(DB::raw("find_in_set(sections.id, replace(stocks.category, ' ', ''))"), '>', DB::raw('0'))
+                    ->whereNull('sections.deleted_at');
+            })
+            ->whereNull('stocks.deleted_at')
+            ->select(DB::raw('sections.name as category'), DB::raw('count(*) as count'))
+            ->groupBy('sections.id', 'sections.name')
+            ->orderByDesc('count')
+            ->get();
 
+        $stockCategoriesUncategorized = DB::table('stocks')
+            ->whereNull('deleted_at')
+            ->whereRaw("trim(coalesce(category, '')) = ''")
+            ->count();
+
+        // Same base table/filter as the two queries above so the category card's numbers add up.
+        $stockCategoriesTotal = DB::table('stocks')->whereNull('deleted_at')->count();
+
+        // The label is taken verbatim from field_slugs.value so the dashboard shows the same casing
+        // the admin uses ("Petrol", "Pakistan - Karachi", "MPV / Van") instead of an uppercased mash-up.
         $stockCountByFuel = DB::table('stocks')
-            ->select(DB::raw('(select UPPER(value) from field_slugs where id = fuel order by created_at desc limit 1) as fuel'), DB::raw('count(*) as count'))
+            ->select(DB::raw('(select value from field_slugs where id = fuel order by created_at desc limit 1) as fuel'), DB::raw('count(*) as count'))
             ->groupBy('fuel')
             ->get();
 
@@ -122,7 +144,7 @@ class HomeController extends Controller
             ->get();
 
         $stockCountByCountry = DB::table('stocks')
-            ->select(DB::raw('(select UPPER(value) from field_slugs where id = country order by created_at desc limit 1) as country'), DB::raw('count(*) as count'))
+            ->select(DB::raw('(select value from field_slugs where id = country order by created_at desc limit 1) as country'), DB::raw('count(*) as count'))
             ->groupBy('country')
             ->get();
 
@@ -150,6 +172,8 @@ class HomeController extends Controller
             'months', 'makesByMonth', 'modelsByMonth', 'packagesByMonth',
             'makesGrowth', 'modelsGrowth', 'packagesGrowth', 'makes',
             'stockCountByCategory',
+            'stockCategoriesUncategorized',
+            'stockCategoriesTotal',
             'stockCountByFuel',
             'priceDistribution',
             'priceVsMileage',

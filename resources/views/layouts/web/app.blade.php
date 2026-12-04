@@ -141,6 +141,8 @@
         @include('layouts.web.footer')
     </div>
 
+    @include('site.partials._site-ai-assistant')
+
     <!-- Call Scripts -->
     @include('helpers.web.scripts')
 
@@ -163,8 +165,8 @@
         }
     </script>
 
-    <!-- Whatsapp -->
-
+    <!-- Whatsapp (hidden) -->
+    {{--
     <script
         src='https://oweb.zohowebstatic.com/sites/oweb/js/r/whatsapp-widget-generator.js'
         async
@@ -182,6 +184,7 @@
         })"
     >
     </script>
+    --}}
 
     <script type="text/javascript">
         (function () {

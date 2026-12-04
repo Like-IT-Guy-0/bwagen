@@ -8,7 +8,7 @@
                     <h4 class="mb-0"><i class="fas fa-percent mr-2"></i>Import Cost Management</h4>
                     <p class="text-muted mb-0">Configure the rates used by the AI import cost estimator and review saved estimates.</p>
                 </div>
-                <a href="{{ url('/home') }}" class="btn btn-outline-secondary btn-sm">
+                <a href="{{ url('/dashboard') }}" class="btn btn-outline-secondary btn-sm">
                     <i class="fas fa-arrow-left mr-1"></i> Back to dashboard
                 </a>
             </div>

@@ -67,7 +67,7 @@ return [
     |
     */
 
-    'back_to_system_url' => config('app.url').'/home',
+    'back_to_system_url' => config('app.url').'/dashboard',
 
     'back_to_system_label' => 'Back to Dashboard',
 
